@@ -1,0 +1,91 @@
+<header class="lesson-head">
+  <div class="lesson-head__meta">
+    <span class="chip chip--vize">Vize</span>
+    <span class="src"><a href="https://github.com/AkdenizOS/CSE-341-Fundamentals-of-System-Administration/blob/main/resources/books/rh124-9.0-chapters-01-07.pdf" target="_blank" rel="noopener noreferrer">RH124 Ch 6 (PDF) ↗</a> · <a href="https://github.com/AkdenizOS/CSE-341-Fundamentals-of-System-Administration/blob/main/assignments/hw02-users-groups-permissions/instructions.pdf" target="_blank" rel="noopener noreferrer">HW2 (PDF) ↗</a></span>
+  </div>
+  <h1>Kullanıcılar, gruplar, su ve sudo</h1>
+  <p class="lead">UID/GID modeli, /etc/passwd ve /etc/shadow biçimi, kullanıcı ve grup yaşam döngüsü, su vs su - vs sudo farkları.</p>
+</header>
+
+<article class="lesson">
+<section class="lsec" id="users-groups-model" data-min="5">
+<h2>Kullanıcılar, UID ve grup ilişkisi</h2>
+<p>Linux çekirdeği kullanıcıları isimleriyle değil <strong>UID</strong> (User ID), grupları ise <strong>GID</strong> (Group ID) sayılarıyla tanır. Kendi kimliğini görmek için <code>id</code> komutu kullanılır: <code>uid=1000(jledet) gid=1000(jledet) groups=1000(jledet),10(wheel)</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>UID Aralığı (RHEL 9)</th><th>Hesap Türü</th><th>Örnek</th></tr></thead><tbody>
+  <tr><td><code>0</code></td><td>Superuser (<code>root</code>)</td><td>Tam sistem yetkisi</td></tr>
+  <tr><td><code>1 – 200</code></td><td>Statik sistem hesapları</td><td><code>bin</code>, <code>daemon</code>, <code>sshd</code></td></tr>
+  <tr><td><code>201 – 999</code></td><td>Dinamik sistem hesapları (servisler)</td><td><code>apache</code>, <code>chrony</code> (genellikle <code>/sbin/nologin</code>)</td></tr>
+  <tr><td><code>1000+</code></td><td>Normal kullanıcı hesapları</td><td><code>jledet</code>, <code>student</code></td></tr>
+</tbody></table></div>
+
+<div class="box box--rule"><span class="box__label">Kural · Primary vs Supplementary Group</span>
+<ul>
+  <li><strong>Primary group (birincil grup):</strong> Her kullanıcının <strong>tam 1</strong> birincil grubu vardır (RHEL’de varsayılan olarak kullanıcı adıyla aynı adda bir UPG — User Private Group açılır). Kullanıcının oluşturduğu yeni dosyalar varsayılan olarak bu gruba ait olur.</li>
+  <li><strong>Supplementary group (ek grup):</strong> Bir kullanıcı <strong>0 veya daha fazla</strong> ek gruba üye olabilir. Ortak projelere/dizinlere veya <code>wheel</code> (sudo) yetkisine erişim vermek için kullanılır.</li>
+</ul>
+</div>
+</section>
+
+<section class="lsec" id="passwd-shadow" data-min="6">
+<h2><code>/etc/passwd</code>, <code>/etc/shadow</code> ve <code>/etc/group</code></h2>
+<p>Kullanıcı hesapları ve şifre bilgileri güvenlik gerekçesiyle iki ayrı dosyada saklanır:</p>
+<pre><code># /etc/passwd (herkes okuyabilir — 7 alan, ':' ile ayrılır)
+jledet:x:1001:1001:Joseph Ledet:/home/jledet:/bin/bash
+# alanlar: kullanıcı : x(shadow) : UID : Primary_GID : GECOS(yorum) : Ev_Dizini : Kabuk
+
+# /etc/shadow (yalnızca root okuyabilir — 9 alan)
+jledet:$6$aB9k...$H7x9...:19680:0:99999:7:::
+# parola biçimi: $algoritma_id$salt$hash  ($6$ = SHA-512, $y$ = yescrypt; başında ! varsa hesap kilitli)
+
+# /etc/group (4 alan)
+midterm:x:1005:jledet,josephl</code></pre>
+
+<div class="box box--trap"><span class="box__label">Sınav tuzağı · <code>/etc/passwd</code> içinde şifre yoktur!</span><p>2021 Vize Q1 çözüm anahtarında <code>/etc/passwd</code> için “şifreler burada saklanır” yazan öğrencilerden <strong>−1 puan kesilmiştir</strong>. <code>/etc/passwd</code> içindeki ikinci alan yalnızca <code>x</code> yer tutucusudur; gerçek parola hash’leri <code>/etc/shadow</code> içindedir (tek yönlü hash + rastgele <em>salt</em>).</p></div>
+
+<div class="quiz" id="usr-files-q">
+  <p class="quiz__q">Bir kullanıcının <code>/etc/shadow</code> satırında şifre hash’inin en başında ünlem işareti (<code>!</code>) görüyorsan bu ne anlama gelir?</p>
+  <button class="quiz__opt" data-correct>Kullanıcının parolalı oturumu kilitlenmiştir (<code>passwd -l</code> veya <code>usermod -L</code>).<span class="why">Kilitlenen hesapta hash’in başına <code>!</code> eklenir; böylece hiçbir parola eşleşmez.</span></button>
+  <button class="quiz__opt">Kullanıcı <code>root</code> yetkisine sahiptir.<span class="why">Root yetkisi <code>UID 0</code> veya <code>wheel</code>/<code>sudoers</code> ile verilir, <code>!</code> ile değil.</span></button>
+  <button class="quiz__opt">Parola düz metin (plaintext) olarak saklanmaktadır.<span class="why">Linux parolaları her zaman salted hash olarak saklar; <code>!</code> kilitleme işaretidir.</span></button>
+</div>
+</section>
+
+<section class="lsec" id="user-lifecycle" data-min="6">
+<h2>Kullanıcı ve grup yönetimi komutları</h2>
+<div class="table-wrap"><table><thead><tr><th>Görev</th><th>Komut</th><th>Kritik detay</th></tr></thead><tbody>
+  <tr><td>Kullanıcı ekle</td><td><code>sudo useradd jledet</code></td><td>Varsayılan olarak parolasız/kilitli açılır; hemen <code>passwd</code> gerekir</td></tr>
+  <tr><td>Parola belirle</td><td><code>sudo passwd jledet</code></td><td>Normal kullanıcı kendi parolasını değiştirirken en az 8 karakter/karmaşıklık kuralına tabidir (<code>root</code> kuralı aşabilir)</td></tr>
+  <tr><td>Grup oluştur</td><td><code>sudo groupadd midterm</code></td><td>Yeni grup ekler</td></tr>
+  <tr><td>Ek gruba ekle</td><td><code>sudo usermod -aG midterm jledet</code></td><td><strong><code>-a</code> (append)</strong> olmadan mevcut ek gruplar silinir!</td></tr>
+  <tr><td>Birincil grubu değiştir</td><td><code>sudo usermod -g dev jledet</code></td><td>Küçük <code>-g</code> primary group içindir</td></tr>
+  <tr><td>Hesabı kilitle / aç</td><td><code>sudo usermod -L miguel</code> / <code>-U</code></td><td>Alternatif: <code>sudo passwd -l miguel</code></td></tr>
+  <tr><td>Kullanıcıyı ve evini sil</td><td><code>sudo userdel -r uncleaaron</code></td><td><code>-r</code> olmadan <code>/home/uncleaaron</code> diskte yetim kalır!</td></tr>
+  <tr><td>Parola yaşlandırma</td><td><code>sudo chage -M 90 -W 7 jledet</code></td><td><code>-d 0</code> ilk girişte parola değişimine zorlar</td></tr>
+</tbody></table></div>
+
+<div class="box box--trap"><span class="box__label">Tuzak · <code>usermod -G</code> ile <code>usermod -aG</code> farkı</span><p><code>sudo usermod -G netflix miles</code> yazarsan <code>miles</code> kullanıcısının önceden üye olduğu <code>newyork</code> ve <code>spiderman</code> ek grupları <strong>silinir</strong>! Mevcut grupları koruyarak eklemek için her zaman <code>-aG</code> kullan.</p></div>
+</section>
+
+<section class="lsec" id="su-sudo" data-min="6">
+<h2>Süper kullanıcı erişimi: <code>su</code>, <code>su -</code>, <code>sudo</code>, <code>sudo -i</code></h2>
+<p>HW2 Q5 ve sınav senaryolarında (<code>su - jledet</code> ardından <code>su josephl</code>) bu dört komutun farkı doğrudan ölçülür:</p>
+<div class="table-wrap"><table><thead><tr><th>Komut</th><th>Hangi parolayı ister?</th><th>Ortam &amp; çalışma dizini</th><th>Ne zaman kullanılır?</th></tr></thead><tbody>
+  <tr><td><code>su [user]</code></td><td>Hedef kullanıcının (varsayılan <code>root</code>) parolası</td><td>Mevcut dizini ve ortam değişkenlerini <strong>korur</strong> (non-login shell)</td><td>Aynı dizinde kalarak başka kullanıcıya geçmek (2021 Vize Q3.7: <code>su josephl</code>)</td></tr>
+  <tr><td><code>su - [user]</code></td><td>Hedef kullanıcının parolası</td><td>Yeni <strong>login shell</strong> açar; ortam sıfırlanır, hedefin <strong>ev dizinine</strong> geçer</td><td>Hedef kullanıcının kendi <code>~</code> dizininde temiz oturum açmak (2021 Vize Q3.3: <code>su - jledet</code>)</td></tr>
+  <tr><td><code>sudo &lt;komut&gt;</code></td><td><strong>Kendi</strong> kullanıcı parolan (<code>wheel</code> üyesi olmalısın)</td><td>Yalnızca tek komutu <code>root</code> olarak çalıştırır; işlemler <code>/var/log/secure</code>’a loglanır</td><td>Günlük yönetici işleri (önerilen güvenli yöntem)</td></tr>
+  <tr><td><code>sudo -i</code></td><td><strong>Kendi</strong> kullanıcı parolan</td><td><code>root</code> için etkileşimli login shell açar (<code>/root</code> dizinine geçer)</td><td><code>root</code> parolasını paylaşmadan tam root oturumu açmak</td></tr>
+</tbody></table></div>
+
+<p><code>sudo</code> yetkileri <code>/etc/sudoers</code> ve <code>/etc/sudoers.d/</code> içinde tanımlanır; sözdizimi hatasını önlemek için bu dosya mutlaka <code>visudo</code> komutuyla düzenlenmelidir. RHEL’de <code>%wheel ALL=(ALL) ALL</code> satırı <code>wheel</code> grubundakilere tam <code>sudo</code> yetkisi verir.</p>
+
+<div class="quiz" id="usr-su-q">
+  <p class="quiz__q"><code>/home/jledet/Documents</code> dizinindeyken o dizinden <strong>çıkmadan</strong> <code>josephl</code> kullanıcısına geçmek istiyorsun. Hangi komutu çalıştırırsın?</p>
+  <button class="quiz__opt" data-correct><code>su josephl</code><span class="why">Tire (<code>-</code>) olmadan <code>su</code> non-login kabuk açar ve mevcut çalışma dizinini korur.</span></button>
+  <button class="quiz__opt"><code>su - josephl</code><span class="why"><code>su -</code> login kabuk açar ve dizini <code>/home/josephl</code>’ye değiştirir.</span></button>
+  <button class="quiz__opt"><code>sudo -i josephl</code><span class="why"><code>sudo -i</code> varsayılan olarak <code>root</code> login kabuğu açar; kullanıcı belirtmek için <code>-u</code> gerekir ve yine ev dizinine geçer.</span></button>
+</div>
+
+<div data-exam-ref="2021-vize-q1"></div>
+<div data-exam-ref="2021-vize-q3"></div>
+</section>
+</article>

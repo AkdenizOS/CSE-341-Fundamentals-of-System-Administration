@@ -1,0 +1,140 @@
+<header class="lesson-head">
+  <div class="lesson-head__meta">
+    <span class="chip chip--vize">Vize</span>
+    <span class="src"><a href="https://github.com/AkdenizOS/CSE-341-Fundamentals-of-System-Administration/blob/main/resources/books/rh124-9.0-chapters-01-07.pdf" target="_blank" rel="noopener noreferrer">RH124 Ch 4–5 (PDF) ↗</a> · <a href="https://github.com/AkdenizOS/CSE-341-Fundamentals-of-System-Administration/blob/main/resources/slides/midterm-review-2023.pptx" target="_blank" rel="noopener noreferrer">Midterm Review (PPTX) ↗</a></span>
+  </div>
+  <h1>I/O yönlendirme, pipeline, tee ve vim</h1>
+  <p class="lead">Yerel yardım araçları, süreçlerin üç standart kanalı (0/1/2), yönlendirme operatörleri, boru hatları, tee ve vim düzenleme modları.</p>
+</header>
+
+<article class="lesson">
+<section class="lsec" id="help-and-view" data-min="4">
+<h2>Yardım alma ve metin görüntüleme</h2>
+<p>Sistem yönetiminde tüm bayrakları ezberlemek yerine yerel yardım sistemini hızlı kullanmak esastır (RH124 Ch 4):</p>
+<ul>
+  <li><code>man &lt;komut&gt;</code>: Kılavuz sayfasını açar (<code>/kelime</code> ile ara, <code>n</code> sonraki eşleşme, <code>q</code> çıkış). Bölüm 1 kullanıcı komutları, Bölüm 5 dosya biçimleri (örn. <code>man 5 passwd</code>), Bölüm 8 yönetici komutlarıdır.</li>
+  <li><code>man -k &lt;anahtar&gt;</code> (veya <code>apropos</code>): Kılavuz özetlerinde anahtar kelime arar.</li>
+  <li><code>&lt;komut&gt; --help</code> ve <code>pinfo</code>: Hızlı özet ve GNU info sayfaları.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Komut</th><th>Ne yapar?</th><th>Örnek</th></tr></thead><tbody>
+  <tr><td><code>cat</code></td><td>Dosyaları birleştirip <code>stdout</code>’a basar</td><td><code>cat file1.txt &gt; file2.txt</code></td></tr>
+  <tr><td><code>head -n N</code></td><td>İlk $N$ satırı gösterir (varsayılan 10)</td><td><code>head -n 20 Assignment1.txt</code></td></tr>
+  <tr><td><code>tail -n N</code></td><td>Son $N$ satırı gösterir (<code>-f</code> canlı izler)</td><td><code>tail -n 10 Assignment1.txt</code></td></tr>
+  <tr><td><code>less</code></td><td>Sayfa sayfa ileri/geri gezerek okur</td><td><code>less /var/log/messages</code></td></tr>
+  <tr><td><code>wc -l</code></td><td>Satır (<code>-l</code>), kelime (<code>-w</code>), bayt (<code>-c</code>) sayar</td><td><code>wc -l /etc/passwd</code></td></tr>
+</tbody></table></div>
+</section>
+
+<section class="lsec" id="channels-redirection" data-min="7">
+<h2>Üç standart kanal ve yönlendirme operatörleri</h2>
+<p>Linux’ta çalışan her süreç açıldığında çekirdek tarafından üç standart dosya tanımlayıcısı (file descriptor — <strong>channel</strong>) bağlanır:</p>
+<div class="table-wrap"><table><thead><tr><th>No</th><th>Kanal</th><th>Varsayılan</th><th>Amaç</th></tr></thead><tbody>
+  <tr><td><code>0</code></td><td><code>stdin</code> (Standard Input)</td><td>Klavye</td><td>Komutun okuduğu veri girdisi</td></tr>
+  <tr><td><code>1</code></td><td><code>stdout</code> (Standard Output)</td><td>Terminal</td><td>Komutun normal çalışma çıktısı</td></tr>
+  <tr><td><code>2</code></td><td><code>stderr</code> (Standard Error)</td><td>Terminal</td><td>Hata ve uyarı mesajları</td></tr>
+</tbody></table></div>
+
+<div class="table-wrap"><table><thead><tr><th>Operatör</th><th>Etkisi</th><th>Örnek</th></tr></thead><tbody>
+  <tr><td><code>&gt; dosya</code></td><td><code>stdout</code>’u dosyaya yazar (<strong>üzerine yazar / sıfırlar</strong>)</td><td><code>echo "Merhaba" &gt; a.txt</code></td></tr>
+  <tr><td><code>&gt;&gt; dosya</code></td><td><code>stdout</code>’u dosyanın <strong>sonuna ekler</strong> (append)</td><td><code>cat a2.txt &gt;&gt; midterm.txt</code></td></tr>
+  <tr><td><code>2&gt; dosya</code></td><td><code>stderr</code>’i dosyaya yazar (<code>2&gt;&gt;</code> sona ekler)</td><td><code>find / -name foo 2&gt; err.log</code></td></tr>
+  <tr><td><code>2&gt; /dev/null</code></td><td>Hata çıktısını tamamen çöpe atar (discard)</td><td><code>ls /root 2&gt; /dev/null</code></td></tr>
+  <tr><td><code>&amp;&gt; dosya</code></td><td>Hem <code>stdout</code> hem <code>stderr</code>’i tek dosyaya yazar</td><td><code>make &amp;&gt; build.log</code></td></tr>
+  <tr><td><code>&gt; dosya 2&gt;&amp;1</code></td><td><code>stdout</code>’u dosyaya, <code>stderr</code>’i <code>stdout</code>’un gittiği yere yönlendirir</td><td><code>cmd &gt; all.log 2&gt;&amp;1</code></td></tr>
+  <tr><td><code>&lt; dosya</code></td><td><code>stdin</code> girdisini klavye yerine dosyadan alır</td><td><code>wc -l &lt; /etc/passwd</code></td></tr>
+</tbody></table></div>
+
+<div class="box box--trap"><span class="box__label">Tuzak · <code>tail -n 4 dosya.txt &gt; dosya.txt</code> (Midterm Review Slide 8)</span><p>Bir dosyadan okuma yaparken aynı dosyaya <code>&gt;</code> ile yönlendirme yaparsan <strong>dosya tamamen boşalır (0 bayt)</strong>! Çünkü Bash komutu çalıştırmadan <em>önce</em> yönlendirmeyi kurar ve <code>&gt; dosya.txt</code> hedef dosyayı anında sıfırlar (truncate). <code>tail</code> çalıştığında artık boş bir dosya okur. Çözüm: geçici bir dosyaya yazıp <code>mv tmp dosya.txt</code> yapmak.</p></div>
+
+<div class="quiz" id="io-order-q">
+  <p class="quiz__q"><code>cat Assignment2.txt &gt;&gt; MidtermExam.txt</code> ile <code>cat Assignment2.txt &gt; MidtermExam.txt</code> arasındaki fark nedir?</p>
+  <button class="quiz__opt" data-correct><code>&gt;&gt;</code> mevcut içeriği koruyup sonuna ekler; <code>&gt;</code> eski içeriği silip üzerine yazar.<span class="why">Çift büyüktür append (ekleme), tek büyüktür overwrite/truncate (üzerine yazma) yapar.</span></button>
+  <button class="quiz__opt"><code>&gt;&gt;</code> yalnızca hataları (<code>stderr</code>) yazar; <code>&gt;</code> yalnızca <code>stdout</code> yazar.<span class="why">İkisi de <code>stdout</code> (kanal 1) içindir; <code>stderr</code> için <code>2&gt;</code> / <code>2&gt;&gt;</code> kullanılır.</span></button>
+  <button class="quiz__opt"><code>&gt;&gt;</code> dosya yoksa hata verir.<span class="why">Hem <code>&gt;</code> hem <code>&gt;&gt;</code> hedef dosya yoksa yeni dosya oluşturur.</span></button>
+</div>
+</section>
+
+<section class="lsec" id="pipes-tee" data-min="7">
+<h2>Pipeline (<code>|</code>) ve <code>tee</code> operatörü</h2>
+<p><strong>Pipeline (<code>|</code>)</strong>, soldaki komutun <code>stdout</code> kanalını diskte ara dosya oluşturmadan doğrudan sağdaki komutun <code>stdin</code> kanalına bağlar. Dikkat: <code>|</code> yalnızca <code>stdout</code>’u (kanal 1) taşır; <code>stderr</code> (kanal 2) yine doğrudan terminale düşer (taşımak için <code>2&gt;&amp;1 |</code> veya <code>|&amp;</code> gerekir).</p>
+<p><strong><code>tee</code> komutu</strong> bir su tesisatındaki T-bağlantısı gibi davranır: <code>stdin</code>’den aldığı akışı hem bir (veya daha fazla) dosyaya yazar hem de <code>stdout</code>’a (terminale veya boru hattındaki sonraki komuta) iletir. Mevcut dosyayı ezmemek için <code>tee -a</code> kullanılır.</p>
+
+<div id="io-stepper"></div>
+
+<div class="quiz" id="io-tee-q">
+  <p class="quiz__q"><code>MidtermExam.txt</code> içeriğini hem ekranda görüntülemek hem de <code>MidtermExam_Solutions.txt</code> dosyasına kopyalamak için tek satırlık doğru komut hangisidir? (HW1 Q16)</p>
+  <button class="quiz__opt" data-correct><code>cat MidtermExam.txt | tee MidtermExam_Solutions.txt</code><span class="why"><code>tee</code> gelen akışı hem dosyaya kaydeder hem de <code>stdout</code>’a (terminale) verir.</span></button>
+  <button class="quiz__opt"><code>cat MidtermExam.txt &gt; MidtermExam_Solutions.txt</code><span class="why">Bu komut dosyaya yazar ama ekrana hiçbir şey basmaz.</span></button>
+  <button class="quiz__opt"><code>cp MidtermExam.txt &gt; MidtermExam_Solutions.txt</code><span class="why"><code>cp</code> iki dosya argümanı ister; <code>&gt;</code> ile dosya kopyalanmaz.</span></button>
+</div>
+<div data-exam-ref="2021-vize-q2"></div>
+<div data-exam-ref="2019-vize-q3"></div>
+</section>
+
+<section class="lsec" id="vim-basics" data-min="4">
+<h2><code>vim</code> metin düzenleyicisi</h2>
+<p><code>vim</code>, terminalde grafik arayüz olmadan hızlı dosya düzenlemek için kullanılan <strong>mod tabanlı</strong> düzenleyicidir. Sınavlarda en sık sorulan temel kavram, aynı tuşun bulunulan moda göre farklı anlam taşımasıdır:</p>
+<div class="table-wrap"><table><thead><tr><th>Mod</th><th>Nasıl girilir?</th><th>Ne yapılır?</th></tr></thead><tbody>
+  <tr><td><strong>Command (Normal)</strong></td><td>Açılış modu veya <code>Esc</code></td><td>Gezinme (<code>h j k l</code>), silme (<code>dd</code> satır, <code>x</code> karakter), kopyala/yapıştır (<code>yy</code>, <code>p</code>), geri al (<code>u</code>)</td></tr>
+  <tr><td><strong>Insert</strong></td><td><code>i</code> (imleç öncesi), <code>a</code> (sonrası), <code>o</code> (alt yeni satır)</td><td>Serbest metin yazma</td></tr>
+  <tr><td><strong>Visual</strong></td><td><code>v</code> (karakter), <code>V</code> (satır), <code>Ctrl+v</code> (blok)</td><td>Blok seçip silme/kopyalama</td></tr>
+  <tr><td><strong>Extended Command</strong></td><td>Command modunda <code>:</code></td><td><code>:w</code> (kaydet), <code>:q</code> (çık), <code>:wq</code> (kaydet ve çık), <code>:q!</code> (kaydetmeden zorla çık), <code>/metin</code> (ara)</td></tr>
+</tbody></table></div>
+
+<div class="quiz" id="io-vim-q">
+  <p class="quiz__q"><code>vim</code> içinde yanlışlıkla birkaç satır sildin ve hiçbir değişikliği kaydetmeden hemen çıkmak istiyorsun. Hangi tuş dizisini kullanırsın?</p>
+  <button class="quiz__opt" data-correct><code>Esc</code> ardından <code>:q!</code> ve <code>Enter</code><span class="why"><code>Esc</code> Command moduna döndürür, <code>:q!</code> değişiklikleri kaydetmeden zorla çıkar.</span></button>
+  <button class="quiz__opt"><code>Esc</code> ardından <code>:wq</code> ve <code>Enter</code><span class="why"><code>:wq</code> hatalı değişiklikleri kaydedip çıkar.</span></button>
+  <button class="quiz__opt">Insert modunda <code>:q!</code> yazmak<span class="why">Insert modunda <code>:q!</code> doğrudan dosyanın içine metin olarak yazılır!</span></button>
+</div>
+</section>
+</article>
+
+<script>
+(function () {
+  if (!window.Lab) return;
+  const host = document.getElementById("io-stepper");
+  if (!host) return;
+  const frames = [
+    {
+      cmd: "find /etc -name '*.conf' 2> /dev/null | tee conf.txt | wc -l",
+      stages: [
+        { name: "find /etc", out1: "stdout (1): /etc/hosts.conf ...", out2: "stderr (2): Permission denied", tone: "cmp" },
+        { name: "2> /dev/null", out1: "stdout (1) boruya geçer →", out2: "stderr (2) çöpe atıldı ✕", tone: "dim" },
+        { name: "tee conf.txt", out1: "stdout (1) → wc -l", out2: "dosya → conf.txt yazıldı ✓", tone: "done" },
+        { name: "wc -l", out1: "terminal: 142", out2: "toplam satır sayısı", tone: "done" }
+      ],
+      caption: "<strong>Pipeline + tee:</strong> <code>stderr</code> <code>/dev/null</code>’a atılır; temiz <code>stdout</code> hem <code>conf.txt</code> dosyasına yazılır hem <code>wc -l</code>’ye akar."
+    },
+    {
+      cmd: "tail -n 4 notlar.txt > notlar.txt   # TUZAK (Adım 1: Bash yönlendirmeyi kurar)",
+      stages: [
+        { name: "Bash (ön hazırlık)", out1: "open('notlar.txt', O_TRUNC)", out2: "10 satırlık dosya → 0 BAYT!", tone: "big" },
+        { name: "tail -n 4", out1: "henüz başlamadı…", out2: "bekliyor", tone: "dim" }
+      ],
+      caption: "<strong>Truncation tuzağı (1/2):</strong> Bash, <code>tail</code> komutunu çalıştırmadan <em>önce</em> <code>&gt; notlar.txt</code> hedefini 0 bayta sıfırlar!"
+    },
+    {
+      cmd: "tail -n 4 notlar.txt > notlar.txt   # TUZAK (Adım 2: tail boş dosyayı okur)",
+      stages: [
+        { name: "tail -n 4 notlar.txt", out1: "okunan: 0 satır (EOF)", out2: "çıktı: boş", tone: "big" },
+        { name: "notlar.txt", out1: "son boyut: 0 bayt", out2: "veri kayboldu ✗", tone: "big" }
+      ],
+      caption: "<strong>Truncation tuzağı (2/2):</strong> <code>tail</code> boş dosyayı okuduğu için tüm satırlar kalıcı olarak silinir. Doğrusu: <code>tail -n 4 notlar.txt &gt; tmp &amp;&amp; mv tmp notlar.txt</code>."
+    }
+  ];
+  Lab.stepper(host, {
+    title: "I/O Kanal Akışı & Truncation Tuzağı",
+    frames,
+    interval: 2200,
+    render(f, i, stage) {
+      const boxes = f.stages.map((s) => {
+        const bg = s.tone === "done" ? "var(--ok-bg)" : s.tone === "big" ? "var(--bad-bg)" : s.tone === "cmp" ? "var(--blue-100)" : "var(--stone-050)";
+        const bd = s.tone === "done" ? "var(--ok)" : s.tone === "big" ? "var(--bad)" : s.tone === "cmp" ? "var(--blue-600)" : "var(--border-strong)";
+        return `<div style="flex:1;min-width:155px;padding:10px;border:2px solid ${bd};border-radius:10px;background:${bg}"><div style="font-weight:700;font-size:.9rem;margin-bottom:4px">${s.name}</div><div style="font-family:'JetBrains Mono',monospace;font-size:.78rem">${s.out1}</div><div style="font-family:'JetBrains Mono',monospace;font-size:.76rem;color:var(--fg-muted);margin-top:2px">${s.out2}</div></div>`;
+      }).join('<div style="align-self:center;font-weight:700;color:var(--fg-subtle)">→</div>');
+      stage.innerHTML = `<div class="codeview"><div class="on">$ ${f.cmd}</div></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${boxes}</div>`;
+    }
+  });
+})();
+</script>

@@ -1,0 +1,156 @@
+<header class="lesson-head">
+  <div class="lesson-head__meta">
+    <span class="chip chip--vize">Vize</span>
+    <span class="src"><a href="https://github.com/AkdenizOS/CSE-341-Fundamentals-of-System-Administration/blob/main/resources/books/rh124-9.0-chapters-01-07.pdf" target="_blank" rel="noopener noreferrer">RH124 Ch 7 (PDF) ↗</a> · <a href="https://github.com/AkdenizOS/CSE-341-Fundamentals-of-System-Administration/blob/main/assignments/hw02-users-groups-permissions/instructions.pdf" target="_blank" rel="noopener noreferrer">HW2 (PDF) ↗</a></span>
+  </div>
+  <h1>Dosya izinleri, chown ve umask</h1>
+  <p class="lead">Dosya ve dizinler için rwx anlamları, en özgül eşleşme kuralı, MCU sınav matrisleri, chmod/chown, özel izinler ve umask bit maskelemesi.</p>
+</header>
+
+<article class="lesson">
+<section class="lsec" id="rwx-meaning" data-min="6">
+<h2><code>r</code>, <code>w</code>, <code>x</code> izinleri: Dosya vs Dizin</h2>
+<p><code>ls -l</code> çıktısının ilk 10 karakteri dosya tipini (<code>-</code> dosya, <code>d</code> dizin, <code>l</code> soft link) ve üçlü bloklar hâlinde <strong>User/Owner (<code>u</code>)</strong>, <strong>Group (<code>g</code>)</strong>, <strong>Other (<code>o</code>)</strong> izinlerini gösterir:</p>
+<pre><code>d rwx rwx r-x   hulk    avengers   mcu
+│ └─u─┘└─g─┘└─o─┘  owner    group     ad</code></pre>
+<div class="table-wrap"><table><thead><tr><th>Bit (Sayısal)</th><th>Normal dosya üzerinde</th><th>Dizin üzerinde</th></tr></thead><tbody>
+  <tr><td><code>r</code> ($4$)</td><td>İçeriği okuyabilir (<code>cat</code>, <code>less</code>)</td><td>İçindeki dosya adlarını listeleyebilir (<code>ls</code>)</td></tr>
+  <tr><td><code>w</code> ($2$)</td><td>İçeriği değiştirebilir / üzerine yazabilir</td><td>Dizin içinde <strong>dosya oluşturabilir, yeniden adlandırabilir ve silebilir</strong> (<code>x</code> ile birlikte)</td></tr>
+  <tr><td><code>x</code> ($1$)</td><td>Program/betik olarak çalıştırabilir</td><td>Dizin içine girebilir (<code>cd</code>) ve içindeki dosyaların inode/içeriğine erişebilir</td></tr>
+</tbody></table></div>
+
+<div class="box box--trap"><span class="box__label">En büyük 2 sınav kuralı (2019 &amp; 2021 Vize / Final)</span>
+<ol>
+  <li><strong>En özgül eşleşme (most specific match — kümülatif DEĞİL!):</strong> Çekirdek sırasıyla bakar: <em>Kullanıcı dosyanın sahibi mi?</em> Evetse <strong>yalnızca owner bitleri</strong> uygulanır; grup veya others’ta daha geniş izin olsa bile bakılmaz! Sahip değilse grubun üyesi mi diye bakar (yalnızca group bitleri); o da değilse others bitleri uygulanır.</li>
+  <li><strong>Dosya silme yetkisi dosyanın kendi iznine değil, bulunduğu DİZİNİN <code>w</code>(+<code>x</code>) iznine bağlıdır!</strong> Bir dosyanın izni <code>-r--r--r--</code> olsa bile, üst dizinde yazma iznin varsa o dosyayı silebilirsin.</li>
+</ol>
+</div>
+</section>
+
+<section class="lsec" id="mcu-lab" data-min="8">
+<h2>MCU izin matrisini adım adım çöz</h2>
+<p>Hem 2019 Vize Q4 hem 2021 Vize Q4 hem de HW2 aynı izin mantığını sınar: bir kullanıcı dosyayı listeleyip okuyamıyorsa, düzenleyip silemiyorsa veya silebilip düzenleyemiyorsa neden? Aşağıdaki stepper’da her kuralı canlı incele:</p>
+<div id="perm-stepper"></div>
+
+<div class="quiz" id="perm-owner-trap">
+  <p class="quiz__q"><code>--wxrw--w- tstark avengers starktower</code> dosyasında <code>tstark</code> aynı zamanda <code>avengers</code> grubunun üyesidir. <code>tstark</code> bu dosyanın içeriğini okuyabilir mi?</p>
+  <button class="quiz__opt" data-correct>Hayır — owner olduğu için yalnızca <code>-wx</code> uygulanır; <code>avengers</code> grubundaki <code>r</code> izni ona geçmez.<span class="why">İzinler kümülatif değil, en özgül eşleşmeye (owner → group → other) göre değerlendirilir.</span></button>
+  <button class="quiz__opt">Evet — <code>avengers</code> grubunda <code>r</code> izni olduğu için okuyabilir.<span class="why">Kullanıcı dosyanın sahibiyse çekirdek grup izinlerini kontrol etmeden durur.</span></button>
+  <button class="quiz__opt">Evet — <code>w</code> izni her zaman <code>r</code> iznini de kapsar.<span class="why">Linux’ta <code>r</code>, <code>w</code> ve <code>x</code> bitleri birbirinden tamamen bağımsızdır.</span></button>
+</div>
+</section>
+
+<section class="lsec" id="chmod-chown-special" data-min="5">
+<h2><code>chmod</code>, <code>chown</code> ve özel izinler</h2>
+<ul>
+  <li><strong>Sembolik <code>chmod</code>:</strong> <code>chmod [ugoa][+-=][rwx] dosya</code> → örn. <code>chmod o+w Documents</code>, <code>chmod g+x evilPlans</code>, <code>chmod go-rwx secret.txt</code>.</li>
+  <li><strong>Sayısal (octal) <code>chmod</code>:</strong> Her üçlü $r=4, w=2, x=1$ toplamıdır → <code>rwxr-xr--</code> $= 754$, <code>rw-r-----</code> $= 640$. Özyinelemeli dizin izni için <code>chmod -R g+rwX dir</code> (büyük <code>X</code> yalnızca dizinlere ve zaten çalıştırılabilir dosyalara <code>x</code> ekler).</li>
+  <li><strong>Sahiplik değiştirme (<code>chown</code>):</strong> <code>sudo chown user dosya</code> (sahip), <code>sudo chown :grup dosya</code> (yalnızca grup; <code>chgrp</code> ile eşdeğer), <code>sudo chown user:grup dosya</code> (ikisi birden).</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Özel İzin</th><th>Octal</th><th><code>ls -l</code> işareti</th><th>Etkisi</th></tr></thead><tbody>
+  <tr><td><strong>SUID</strong> (<code>u+s</code>)</td><td><code>4000</code></td><td>owner’da <code>s</code>/<code>S</code></td><td>Dosya çalıştırıldığında çağıran değil <strong>dosya sahibinin</strong> yetkisiyle çalışır (örn. <code>/usr/bin/passwd</code>)</td></tr>
+  <tr><td><strong>SGID</strong> (<code>g+s</code>)</td><td><code>2000</code></td><td>group’ta <code>s</code>/<code>S</code></td><td>Dizinde yeni oluşturulan dosyalar kullanıcının primary grubu yerine <strong>dizinin grubunu</strong> miras alır</td></tr>
+  <tr><td><strong>Sticky bit</strong> (<code>o+t</code>)</td><td><code>1000</code></td><td>other’da <code>t</code>/<code>T</code></td><td>Dizinde (örn. <code>/tmp</code>) yalnızca dosyanın sahibi veya dizinin sahibi/root o dosyayı silebilir</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="lsec" id="umask-section" data-min="8">
+<h2><code>umask</code>: Varsayılan izinler ve bit maskeleme</h2>
+<p>Yeni bir dosya oluşturulduğunda çekirdek taban izni <code>0666</code> (<code>rw-rw-rw-</code> — güvenlik nedeniyle yeni dosyalara varsayılan <code>x</code> verilmez), yeni bir dizin oluşturulduğunda ise <code>0777</code> (<code>rwxrwxrwx</code>) uygular. <strong><code>umask</code></strong>, bu taban izinlerden <em>kaldırılacak (maskelenecek)</em> bitleri belirtir:</p>
+<p>$$\text{Etkin İzin} = \text{Taban İzin} \mathbin{\&amp;} (\sim \text{umask})$$</p>
+
+<div class="box box--example"><span class="box__label">Çözümlü örnek · 2021 Vize Q3.8 &amp; 2019 Final S3.7</span>
+<p>Yeni dosyaların izni <em>Owner: write-only (<code>-w-</code> = 2), Group: read-only (<code>r--</code> = 4), Other: none (<code>---</code> = 0)</em> yani <code>240</code> olsun:</p>
+<ul>
+  <li>Taban dosya izni: <code>666</code> ($110\ 110\ 110_2$)</li>
+  <li>İstenen izin: <code>240</code> ($010\ 100\ 000_2$)</li>
+  <li>Kapatılması gereken bitler: Owner’da <code>r</code> ($4$) ve <code>x</code> ($1$) → $5$; Group’ta <code>w</code> ($2$) ve <code>x</code> ($1$) → $3$; Other’da <code>r,w,x</code> → $7$.</li>
+  <li>Komut: <code>umask 0537</code> (veya <code>umask 537</code>). Kontrol: $110_2 \mathbin{\&amp;} \sim 101_2 = 010_2$ (<code>-w-</code>), $110_2 \mathbin{\&amp;} \sim 011_2 = 100_2$ (<code>r--</code>), $110_2 \mathbin{\&amp;} \sim 111_2 = 000_2$ (<code>---</code>) → <code>--w-r-----</code> ✓</li>
+</ul>
+</div>
+
+<div class="box box--trap"><span class="box__label">Tuzak · Neden aritmetik çıkarma bazen yanlıştır?</span><p><code>666 - 537 = 129</code> gibi onluk/sekizlik çıkarma yapmak <strong>yanlış sonuç verir</strong>! Çünkü <code>umask</code> çıkarma değil, <strong>bit düzeyinde VE-DEĞİL (<code>&amp; ~umask</code>)</strong> işlemidir. Bir bit tabanda zaten 0 ise (dosyada <code>x</code> biti gibi), <code>umask</code>’te 1 olması borç almaz — bit 0 kalır. Ayrıca 2021 Vize Q3.13’teki gibi <code>umask {rwx}</code> + <code>touch f</code> + <code>chmod {rwx} f</code> sonunda izinler asla aynı kalamaz; çünkü <code>umask</code>’teki <code>1</code> izni <em>yasaklar</em>, <code>chmod</code>’daki <code>1</code> izni <em>verir</em>.</p></div>
+
+<div class="quiz" id="perm-umask-q">
+  <p class="quiz__q"><code>umask 0027</code> iken yeni oluşturulan bir <strong>dosya</strong> ile bir <strong>dizinin</strong> izinleri sırasıyla ne olur?</p>
+  <button class="quiz__opt" data-correct>Dosya <code>640</code> (<code>-rw-r-----</code>), Dizin <code>750</code> (<code>drwxr-x---</code>)<span class="why"><code>666 &amp; ~027 = 640</code> ve <code>777 &amp; ~027 = 750</code>.</span></button>
+  <button class="quiz__opt">Dosya <code>639</code>, Dizin <code>750</code><span class="why">Sekizlik sistemde 9 rakamı yoktur ve <code>umask</code> aritmetik çıkarma değil bit maskelemesidir.</span></button>
+  <button class="quiz__opt">Dosya <code>750</code>, Dizin <code>640</code><span class="why">Dosyalarda taban izin <code>666</code>, dizinlerde <code>777</code>’dir.</span></button>
+</div>
+
+<div data-exam-ref="2021-vize-q4"></div>
+<div data-exam-ref="2019-vize-q4"></div>
+<div data-exam-ref="2019-final-s3"></div>
+</section>
+</article>
+
+<script>
+(function () {
+  if (!window.Lab) return;
+  const host = document.getElementById("perm-stepper");
+  if (!host) return;
+  const cases = [
+    {
+      title: "tstark → starktower (--wxrw--w- tstark avengers) OKUMA",
+      checks: [
+        { step: "1. Owner eşleşmesi", match: true, bits: "-wx", verdict: "tstark == owner (tstark) → EŞLEŞTİ! Değerlendirme burada DURUR." },
+        { step: "2. Group (avengers)", match: false, bits: "rw-", verdict: "Atlandı (owner zaten eşleşti)." },
+        { step: "3. Other", match: false, bits: "-w-", verdict: "Atlandı." }
+      ],
+      result: "SONUÇ: OKUYAMAZ (✗) — owner bitlerinde 'r' yok.",
+      ok: false,
+      caption: "<strong>En özgül eşleşme:</strong> <code>tstark</code>, <code>avengers</code> grubunda olmasına rağmen dosyanın sahibi olduğu için yalnızca <code>-wx</code> uygulanır."
+    },
+    {
+      title: "thor → starktower (--wxrw--w- tstark avengers) OKUMA",
+      checks: [
+        { step: "1. Owner (tstark)", match: false, bits: "-wx", verdict: "thor != tstark → geç." },
+        { step: "2. Group (avengers)", match: true, bits: "rw-", verdict: "thor ∈ avengers → EŞLEŞTİ! Değerlendirme burada DURUR." },
+        { step: "3. Other", match: false, bits: "-w-", verdict: "Atlandı." }
+      ],
+      result: "SONUÇ: OKUYABİLİR ve DÜZENLEYEBİLİR (✓) — 'rw-' uygulanır.",
+      ok: true,
+      caption: "<strong>Grup eşleşmesi:</strong> <code>thor</code> sahip değil ama <code>avengers</code> grubunda; <code>rw-</code> izniyle dosyayı okur ve yazar."
+    },
+    {
+      title: "loki → evilPlans (-rwxrw---- loki villains) SİLME (mcu: drwxrwxr-x hulk avengers)",
+      checks: [
+        { step: "Hangi izin kontrol edilir?", match: true, bits: "mcu dizini!", verdict: "Dosya silmek için evilPlans’ın değil, üst dizin mcu’nun w+x iznine bakılır." },
+        { step: "loki vs mcu (hulk:avengers)", match: true, bits: "r-x (other)", verdict: "loki ne hulk ne de avengers üyesi → others (r-x) uygulanır, 'w' YOK!" }
+      ],
+      result: "SONUÇ: SİLEMEZ (✗) — kendi dosyasını düzenler ama silemez!",
+      ok: false,
+      caption: "<strong>Silme kuralı:</strong> <code>loki</code> <code>evilPlans</code> dosyasının sahibi (<code>rwx</code>) olsa da <code>mcu</code> dizininde yazma izni olmadığı için dosyayı silemez; <code>hulk</code> ve <code>thor</code> ise silebilir!"
+    },
+    {
+      title: "umask 0537 → Yeni dosya file2.txt bit maskelemesi",
+      checks: [
+        { step: "Taban dosya izni (0666)", match: false, bits: "110 110 110", verdict: "rw- rw- rw-" },
+        { step: "umask (0537) tersi (~umask)", match: false, bits: "010 100 000", verdict: "maske: 101 011 111 → izin verilen: 010 100 000" },
+        { step: "666 & ~537 = 240", match: true, bits: "010 100 000", verdict: "--w-r----- (Owner: w, Group: r, Other: ---)" }
+      ],
+      result: "SONUÇ: --w-r----- (240) — josephl (owner) yazabilir ama okuyamaz!",
+      ok: true,
+      caption: "<strong>Bit maskesi:</strong> 2021 Vize Q3 ve 2019 Final S3’ün kalbi: <code>umask 537</code> sonrası oluşan <code>file2.txt</code> için owner okuyamaz, grup (<code>midterm</code>/<code>exam</code>) okuyabilir!"
+    }
+  ];
+  Lab.stepper(host, {
+    title: "İzin Değerlendirme ve umask Simülatörü",
+    frames: cases,
+    interval: 2400,
+    render(f, i, stage) {
+      const rows = f.checks.map((c) => {
+        const bg = c.match ? "var(--blue-100)" : "var(--paper)";
+        const bd = c.match ? "var(--blue-600)" : "var(--border)";
+        return `<div style="display:grid;grid-template-columns:minmax(130px,1fr) auto minmax(180px,2fr);gap:8px;align-items:center;padding:7px 10px;margin:5px 0;border:1px solid ${bd};border-radius:8px;background:${bg};font-size:.88rem"><strong>${c.step}</strong><code style="font-weight:700">${c.bits}</code><span>${c.verdict}</span></div>`;
+      }).join("");
+      const resBg = f.ok ? "var(--ok-bg)" : "var(--bad-bg)";
+      const resBd = f.ok ? "var(--ok)" : "var(--bad)";
+      stage.innerHTML =
+        `<div style="font-weight:700;margin-bottom:8px;color:var(--fg-brand)">${f.title}</div>` +
+        rows +
+        `<div style="margin-top:8px;padding:8px 12px;border-left:4px solid ${resBd};background:${resBg};border-radius:6px;font-weight:700;font-size:.92rem">${f.result}</div>`;
+    }
+  });
+})();
+</script>

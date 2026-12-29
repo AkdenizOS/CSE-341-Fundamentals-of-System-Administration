@@ -1,0 +1,670 @@
+{
+ "$schema": "https://raw.githubusercontent.com/AkdenizOS/.github/main/schemas/questions.schema.json",
+ "version": 2,
+ "groups": [
+  {
+   "id": "2021-vize",
+   "title": "2021 Güz Vizesi (Çözüm Anahtarlı)",
+   "note": "CS 313 · Kavram tanımları, I/O kanalları & pipeline, /home & umask senaryosu, MCU izin matrisi",
+   "exam": "vize",
+   "primary": true
+  },
+  {
+   "id": "2019-final",
+   "title": "2019 Güz Finali (Çözümlü)",
+   "note": "CSE 313 · Terimler, nmcli & alt ağlar, kullanıcı/izin/umask, hard/soft link, systemd, SSH",
+   "exam": "final",
+   "primary": true
+  },
+  {
+   "id": "2019-vize",
+   "title": "2019 Güz Vizesi (9 Kasım 2019)",
+   "note": "CSE 313 · Terimler, brace expansion ile toplu dosya oluşturma, I/O & tee, MCU izinleri, süreçler",
+   "exam": "vize",
+   "primary": true
+  },
+  {
+   "id": "alistirma",
+   "title": "Alıştırma soruları",
+   "note": "RH124 9.0 ve CSE 341 ders slaytlarından üretilmiş kavram kontrolü; çıkmış soru değildir",
+   "exam": "practice",
+   "primary": false
+  }
+ ],
+ "topics": [
+  {
+   "id": "command-line-and-files",
+   "title": "Komut Satırı, Dosya Sistemi & Link’ler",
+   "lesson": "command-line-and-files"
+  },
+  {
+   "id": "redirection-pipes-and-vim",
+   "title": "I/O Yönlendirme, Pipeline, tee & vim",
+   "lesson": "redirection-pipes-and-vim"
+  },
+  {
+   "id": "users-and-groups",
+   "title": "Kullanıcılar, Gruplar, su & sudo",
+   "lesson": "users-and-groups"
+  },
+  {
+   "id": "file-permissions-and-umask",
+   "title": "Dosya İzinleri, chown & umask",
+   "lesson": "file-permissions-and-umask"
+  },
+  {
+   "id": "processes-and-jobs",
+   "title": "Süreçler, Durumlar, Job Control & Sinyaller",
+   "lesson": "processes-and-jobs"
+  },
+  {
+   "id": "services-and-ssh",
+   "title": "systemd Servisleri, SSH & Loglar",
+   "lesson": "services-and-ssh"
+  },
+  {
+   "id": "networking-and-nmcli",
+   "title": "Ağ Temelleri, IPv4 Alt Ağlar & nmcli",
+   "lesson": "networking-and-nmcli"
+  },
+  {
+   "id": "archiving-packages-filesystems",
+   "title": "Arşivleme, Paketler & Dosya Sistemleri",
+   "lesson": "archiving-packages-filesystems"
+  }
+ ],
+ "papers": [
+  {
+   "id": "2021-midterm",
+   "title": "2021 Güz Vizesi · Çözüm Anahtarı (CS 313)",
+   "term": "2021-2022",
+   "exam": "vize",
+   "file": "exams/archive/2021-2022/midterm-2021-solution-key.pdf",
+   "note": "Q1–Q4 (100 puan); resmî hoca çözüm anahtarı PDF içinde"
+  },
+  {
+   "id": "2019-final",
+   "title": "2019 Güz Finali · Çözümlü (CSE 313)",
+   "term": "2019-2020",
+   "exam": "final",
+   "file": "exams/archive/2019-2020/final-2019-with-solutions.pdf",
+   "note": "S1–S6 (100 puan); resmî hoca çözümleri PDF içinde"
+  },
+  {
+   "id": "2019-midterm",
+   "title": "2019 Güz Vizesi (CSE 313 · 9 Kasım 2019)",
+   "term": "2019-2020",
+   "exam": "vize",
+   "file": "exams/archive/2019-2020/midterm-2019.pdf",
+   "note": "Q1–Q5 (100 puan); sorular soru bankasında çözümlü"
+  }
+ ],
+ "questions": [
+  {
+   "id": "2021-vize-q1",
+   "type": "open",
+   "group": "2021-vize",
+   "topics": ["users-and-groups", "file-permissions-and-umask", "processes-and-jobs", "redirection-pipes-and-vim"],
+   "exam": "vize",
+   "label": "2021 Güz Vizesi · Q1 Loki-n In Your Notes (10 puan)",
+   "number": "Q1",
+   "points": 10,
+   "lang": "en",
+   "paper": "exams/archive/2021-2022/midterm-2021-solution-key.pdf#page=1",
+   "summary": "Beş temel Linux terimini tanımlama: root, Zombie process, umask, /etc/passwd, vim.",
+   "stemHtml": "<p>Aşağıdaki beş terimi tanımlayın / açıklayın (2’şer puan):</p><ol><li><code>root</code></li><li>Zombie process</li><li><code>umask</code></li><li><code>/etc/passwd</code></li><li><code>vim</code></li></ol>",
+   "hints": [
+    "<code>/etc/passwd</code> için tuzak: şifrelerin orada saklandığını yazmak çözüm anahtarında −1 puan kaybettirir; şifre hash’leri <code>/etc/shadow</code> içindedir.",
+    "Zombie process tanımında hem <em>child process</em> olduğu hem de çalışmasını bitirdiği (exited) mutlaka geçmelidir."
+   ],
+   "solutionHtml": "<ol><li><strong>root:</strong> Sistemin tüm yetkilerine sahip süper kullanıcı (superuser, UID 0). (İkincil anlam olarak dosya sisteminin en üst dizini <code>/</code> için kısmi puan verilmiştir.)</li><li><strong>Zombie process:</strong> Çalışmasını tamamlayıp sonlanmış (exited) ancak ebeveyn süreci (parent process) henüz çıkış durumunu okuyup temizlemediği (<code>wait()</code>) için süreç tablosunda bekleyen çocuk süreç (child process).</li><li><strong>umask:</strong> Yeni oluşturulan dosya ve dizinlerin varsayılan izinlerinden hangi bitlerin maskeleneceğini (çıkarılacağını) belirleyen kabuk yerleşik komutu/değeri; mevcut değeri görmek veya geçici olarak değiştirmek için kullanılır.</li><li><strong>/etc/passwd:</strong> Yerel kullanıcı hesap bilgilerinin (kullanıcı adı, UID, birincil GID, ev dizini, kabuk) tutulduğu sistem dosyası. <em>Not: Şifreler burada değil, <code>/etc/shadow</code> dosyasındadır.</em></li><li><strong>vim:</strong> Terminal penceresi içinde metin dosyalarını düzenlemek için kullanılan güçlü, mod tabanlı metin düzenleyici (Vi IMproved).</li></ol>",
+   "ref": "2021 Güz Vizesi · CS313_2021_Fall_Midterm_SolutionKey.pdf (s. 1)"
+  },
+  {
+   "id": "2021-vize-q2",
+   "type": "open",
+   "group": "2021-vize",
+   "topics": ["redirection-pipes-and-vim"],
+   "exam": "vize",
+   "label": "2021 Güz Vizesi · Q2 Channel Surfing with WandaVision (25 puan)",
+   "number": "Q2",
+   "points": 25,
+   "lang": "en",
+   "paper": "exams/archive/2021-2022/midterm-2021-solution-key.pdf#page=1",
+   "summary": "0/1/2 standart kanalları, pipeline ve tee, stdout ekleme (>>), pipeline örneği ve stderr’i /dev/null’a atma.",
+   "stemHtml": "<ol><li>Süreçlerin kullandığı üç ana kanalı (channels) açıklayın.</li><li>Bir pipeline nasıl çalışır? <code>tee</code> operatörünü hangi durumlarda kullanırız?</li><li><code>stdout</code> çıktısını bir dosyanın sonuna ekleyen (append) özgün bir yönlendirme komutu örneği verin.</li><li>Özgün bir pipeline komutu örneği verin.</li><li><code>stderr</code> çıktısını çöpe atan (discard) özgün bir yönlendirme komutu örneği verin.</li></ol>",
+   "hints": [
+    "Kanal numaralarını (0, 1, 2) ve varsayılan kaynak/hedeflerini (klavye / terminal) birlikte yazın.",
+    "Dosyanın sonuna eklemek (append) için <code>&gt;&gt;</code>, üzerine yazmak için <code>&gt;</code> kullanılır."
+   ],
+   "solutionHtml": "<ol><li><strong>Üç standart kanal:</strong> <code>0</code> — Standard Input (<code>stdin</code>, varsayılan klavye), <code>1</code> — Standard Output (<code>stdout</code>, normal çıktı, varsayılan terminal), <code>2</code> — Standard Error (<code>stderr</code>, hata çıktısı, varsayılan terminal).</li><li><strong>Pipeline &amp; tee:</strong> Pipeline (<code>|</code>), bir komutun <code>stdout</code> çıktısını doğrudan bir sonraki komutun <code>stdin</code> girdisine bağlar. <code>tee</code> komutu ise çıktıyı aynı anda iki yere (hem terminale/sonraki komuta hem de bir dosyaya) göndermek istediğimizde kullanılır.</li><li><strong>Append örneği:</strong> <code>date &gt;&gt; log.txt</code> veya <code>ls -l &gt;&gt; liste.txt</code> (<code>&gt;&gt;</code> mevcut içeriği koruyarak sona ekler).</li><li><strong>Pipeline örneği:</strong> <code>ps aux | grep sshd</code> veya <code>ls -l /etc | head -n 10</code>.</li><li><strong>stderr’i çöpe atma:</strong> <code>find /etc -name \"*.conf\" 2&gt; /dev/null</code>.</li></ol>",
+   "note": "Resmî çözüm anahtarında 3. madde için ‘>’ ve 5. madde için ‘2> \\dev\\null’ yazım hatası vardır; gerçek Linux sözdizimi append için ‘>>’ ve kara delik aygıtı için ‘2> /dev/null’ şeklindedir.",
+   "ref": "2021 Güz Vizesi · CS313_2021_Fall_Midterm_SolutionKey.pdf (s. 1)"
+  },
+  {
+   "id": "2021-vize-q3",
+   "type": "open",
+   "group": "2021-vize",
+   "topics": ["users-and-groups", "file-permissions-and-umask", "command-line-and-files"],
+   "exam": "vize",
+   "label": "2021 Güz Vizesi · Q3 No Way /home (35 puan)",
+   "number": "Q3",
+   "points": 35,
+   "lang": "en",
+   "paper": "exams/archive/2021-2022/midterm-2021-solution-key.pdf#page=2",
+   "summary": "Kullanıcı/grup oluşturma, su - vs su, umask 537, chown :midterm, ls -l çıktısı, okuma/yazma tablosu, umask/chmod eşitsizliği ve rm -r *.* tuzağı.",
+   "stemHtml": "<p><code>[normaluser@workstation ~]$</code> isteminden başlayarak şu adımların komutlarını (ve prompt değişimlerini) yazın:</p><ol><li>İki kullanıcı oluşturun: (a) <code>jledet</code> (şifre <code>m!dTerm3xam</code>), (b) <code>josephl</code> (şifre <code>M1dt3rmEx@m</code>).</li><li><code>midterm</code> grubunu oluşturun ve iki kullanıcıyı da bu gruba ekleyin.</li><li>İlk kullanıcıya kendi ev dizininde geçiş yapın (<code>su -</code>).</li><li><code>Documents</code> dizinini oluşturun ve diğer kullanıcılara (others) yazma izni verin.</li><li><code>Documents</code> içine geçip tek komutla <code>\"This is a test file\"</code> içerikli <code>file1.txt</code> oluşturun.</li><li>Aynı dizinde kalarak ikinci kullanıcıya geçin (<code>su</code>).</li><li>Yeni dosyalar için varsayılan izinleri <em>Owner: write-only, Group: read-only, Other: none</em> olacak şekilde geçici değiştirin.</li><li>Tek komutla <code>file1.txt</code> ile aynı içerikli <code>file2.txt</code> oluşturun; ardından süper kullanıcı ile her iki dosyanın grubunu <code>midterm</code> yapın.</li><li><code>ls -l</code> çıktısını ve iki kullanıcının okuma/yazma tablosunu doldurun.</li><li><code>umask {rwx}</code>; <code>touch file3.txt</code>; <code>chmod {rwx} file3.txt</code> dizisinde son komuttan önce ve sonra izinlerin aynı kaldığı bir 3 basamaklı <code>{rwx}</code> örneği var mıdır? Neden?</li><li><code>rm -r *.*</code> çalıştırıldığında neden bazı dosya ve klasörler silinmeyebilir? İki neden verin.</li></ol>",
+   "hints": [
+    "Dosya taban izni <code>666</code> (<code>rw-rw-rw-</code>)’dır. İstenen <code>-w-r-----</code> (<code>240</code>) için hangi bitlerin kapatılması gerekir? <code>666 &amp; ~umask = 240</code> → <code>umask 0537</code> (veya <code>0426</code>/<code>0537</code>; <code>umask 537</code> <code>x</code> bitini de maskeler).",
+    "<code>umask</code>’teki her <code>1</code> biti o izni <em>kaldırır</em>; <code>chmod</code>’daki her <code>1</code> biti o izni <em>verir</em>."
+   ],
+   "solutionHtml": "<pre><code>sudo useradd jledet &amp;&amp; sudo passwd jledet\nsudo useradd josephl &amp;&amp; sudo passwd josephl\nsudo groupadd midterm\nsudo usermod -aG midterm jledet\nsudo usermod -aG midterm josephl\nsu - jledet\n# [jledet@workstation ~]$\nmkdir Documents\nchmod o+w Documents\ncd Documents\necho \"This is a test file\" &gt; file1.txt\nsu josephl\n# [josephl@workstation Documents]$\numask 537\ncat file1.txt &gt; file2.txt\nsudo chown :midterm file*.txt</code></pre><p><strong>Beklenen <code>ls -l</code> çıktısı:</strong></p><pre><code>-rw-rw-r--  jledet   midterm  file1.txt\n--w-r-----  josephl  midterm  file2.txt</code></pre><p><strong>Erişim tablosu:</strong></p><div class=\"table-wrap\"><table><thead><tr><th>Kullanıcı</th><th>file1.txt Okuma</th><th>file1.txt Yazma</th><th>file2.txt Okuma</th><th>file2.txt Yazma</th></tr></thead><tbody><tr><td>User 1 (<code>jledet</code>)</td><td>Y</td><td>Y</td><td>Y (<code>midterm</code> grubu)</td><td>N</td></tr><tr><td>User 2 (<code>josephl</code>)</td><td>Y (<code>midterm</code> grubu)</td><td>Y (<code>midterm</code> grubu)</td><td>N (owner’da <code>r</code> yok!)</td><td>Y (owner’da <code>w</code> var)</td></tr></tbody></table></div><p><strong>Madde 13 (<code>umask {rwx}</code> vs <code>chmod {rwx}</code>):</strong> Böyle bir 3 basamaklı sayı <strong>yoktur</strong>. Çünkü <code>umask</code>’teki her <code>1</code> biti ilgili izni engeller (kaldırır), <code>chmod</code>’daki her <code>1</code> biti ise ilgili izni verir; özellikle dosyalar için <code>0666 &amp; ~M = M</code> denkleminin çözümü yoktur (en azından <code>r</code> ve <code>w</code> bitleri için <code>~m_i = m_i</code> imkânsızdır).</p><p><strong>Madde 14 (<code>rm -r *.*</code>):</strong> (1) Adında nokta (<code>.</code>) bulunmayan dosya veya klasörler <code>*.*</code> kalıbıyla eşleşmez. (2) Kullanıcının ilgili üst dizinde yazma (<code>w</code>) izni yoksa (veya gizli <code>.dosya</code> ise) silinemez.</p>",
+   "ref": "2021 Güz Vizesi · CS313_2021_Fall_Midterm_SolutionKey.pdf (s. 2–3)"
+  },
+  {
+   "id": "2021-vize-q4",
+   "type": "open",
+   "group": "2021-vize",
+   "topics": ["file-permissions-and-umask", "users-and-groups"],
+   "exam": "vize",
+   "label": "2021 Güz Vizesi · Q4 mkdir of Madness (30 puan)",
+   "number": "Q4",
+   "points": 30,
+   "lang": "en",
+   "paper": "exams/archive/2021-2022/midterm-2021-solution-key.pdf#page=4",
+   "summary": "MCU dizini ve 5 kullanıcı (tstark, thor, loki, hulk, pquill) üzerinde okuma, düzenleme ve silme izin analizi ile chmod/chown/usermod çözümleri.",
+   "stemHtml": "<p>Aşağıdaki kullanıcı-grup tablosu ve <code>mcu</code> dizini dosya özniteliklerine göre 6 soruyu yanıtlayın:</p><pre><code>Users &amp; groups:\ntstark : tstark, ironman, avengers\nthor   : thor, asgard, avengers\nloki   : loki, asgard, villains\nhulk   : hulk, avengers\npquill : pquill, guardians\n\ndrwxrwxr-x  hulk    avengers  mcu\n  -rw-r--r--  pquill  pquill    gamora\n  --wxrw--w-  tstark  avengers  starktower\n  -rwxrw----  loki    villains  evilPlans\n  -r--r--r--  thor    asgard    disney</code></pre><ol><li>Klasördeki dosya listesini görebilen ama belirli dosyaların içeriğini okuyamayan kullanıcılar ve dosyalar hangileridir?</li><li>Bu kullanıcılardan birine dosya içeriğini görüntüleme erişimi vermek için 2 farklı komut yazın.</li><li>Bir dosyanın içeriğini düzenleyebilen ama dosyanın kendisini silemeyen kullanıcılar ve dosyalar hangileridir?</li><li>Bu kullanıcılardan birine klasörden dosya silme yetkisi vermek için 2 farklı komut yazın.</li><li>Klasördeki dosyaları silebilen ama belirli dosyaların içeriğini düzenleyemeyen kullanıcılar ve dosyalar hangileridir?</li><li>Bu kullanıcılardan birine ilgili dosyaları düzenleme yetkisi vermek için 2 farklı komut yazın.</li></ol>",
+   "hints": [
+    "<code>mcu</code> dizininin izni <code>rwxrwxr-x</code> olduğundan herkes <code>ls mcu</code> yapabilir; silme yetkisi ise yalnızca <code>hulk</code> ve <code>avengers</code> grubundakilerdedir (<code>hulk</code>, <code>tstark</code>, <code>thor</code>).",
+    "<code>starktower</code> sahibinin (<code>tstark</code>) izni <code>-wx</code>’tir; owner eşleşmesi önce kontrol edildiği için <code>avengers</code> grubundaki <code>r</code> izni <code>tstark</code>’a uygulanmaz!"
+   ],
+   "solutionHtml": "<ol><li><strong>Listeleyip içeriğini okuyamayanlar:</strong> <code>starktower</code> için <code>tstark</code> (owner, <code>-wx</code> → <code>r</code> yok) ve <code>avengers</code> grubunda olmayanlar (<code>loki</code>, <code>pquill</code>). <code>evilPlans</code> için <code>villains</code> grubunda olmayan herkes (<code>tstark</code>, <code>thor</code>, <code>hulk</code>, <code>pquill</code>).</li><li><strong>Okuma izni veren 2 komut (örnek):</strong> <code>chmod u+r starktower</code> (tstark okuyabilir), <code>chown pquill starktower</code> (tstark artık grup eşleşmesiyle okur) veya <code>usermod -aG avengers pquill</code> (pquill starktower’ı okur).</li><li><strong>Düzenleyebilip silemeyenler:</strong> <code>mcu</code> dizininde yazma izni olmayanlar <code>pquill</code> ve <code>loki</code>’dir. <code>pquill</code> → <code>gamora</code> ve <code>starktower</code> (others <code>-w-</code>); <code>loki</code> → <code>evilPlans</code> ve <code>starktower</code> (others <code>-w-</code>).</li><li><strong>Silme yetkisi veren 2 komut (örnek):</strong> <code>chmod o+w mcu</code> (pquill ve loki silebilir), <code>chown pquill mcu</code> veya <code>chown :villains mcu</code> (loki silebilir) ya da <code>usermod -aG avengers loki</code>.</li><li><strong>Silebilip düzenleyemeyenler:</strong> <code>mcu</code> üzerinde yazma izni olan <code>tstark</code>, <code>thor</code> ve <code>hulk</code>; üçü de <code>gamora</code>, <code>evilPlans</code> ve <code>disney</code> dosyalarını silebilir ama düzenleyemez.</li><li><strong>Düzenleme yetkisi veren 2 komut (örnek):</strong> <code>chmod u+w disney</code> (thor düzenler), <code>chown tstark gamora</code> (tstark düzenler) veya <code>usermod -aG villains hulk</code> (hulk <code>evilPlans</code>’ı düzenler).</li></ol>",
+   "ref": "2021 Güz Vizesi · CS313_2021_Fall_Midterm_SolutionKey.pdf (s. 4)"
+  },
+  {
+   "id": "2019-final-s1",
+   "type": "open",
+   "group": "2019-final",
+   "topics": ["command-line-and-files", "users-and-groups", "processes-and-jobs", "archiving-packages-filesystems"],
+   "exam": "final",
+   "label": "2019 Güz Finali · S1 Root-tar-n of the Jedi (10 puan)",
+   "number": "S1",
+   "points": 10,
+   "lang": "en",
+   "paper": "exams/archive/2019-2020/final-2019-with-solutions.pdf#page=1",
+   "summary": "Beş terimi tanımlama: root, Zombie process, Hard link, Soft link, tar.",
+   "stemHtml": "<p>Aşağıdaki terimleri tanımlayın / açıklayın (2’şer puan):</p><ol><li><code>root</code></li><li>Zombie process</li><li>Hard link</li><li>Soft link</li><li><code>tar</code></li></ol>",
+   "hints": [
+    "Hard link ile soft link farkında aynı dosya sistemi/inode ve dizin desteği noktalarına değinin."
+   ],
+   "solutionHtml": "<ol><li><strong>root:</strong> Sistemde her şeyi yapabilen süper kullanıcı (superuser); güvenlik nedeniyle doğrudan giriş yapılmaması gerekir.</li><li><strong>Zombie process:</strong> Çalışmasını bitirip kontrolü ebeveynine döndürmüş, ancak ebeveyni tarafından henüz temizlenmemiş (reap edilmemiş) çocuk süreç.</li><li><strong>Hard link:</strong> Aynı dosya sistemi içinde doğrudan dosyanın kendisine (aynı inode’a) işaret eden ek ad/referans. Dizinler için oluşturulamaz.</li><li><strong>Soft (symbolic) link:</strong> Orijinal dosya veya dizinin yoluna işaret eden kısayol benzeri özel dosya; farklı dosya sistemleri arasında ve dizinler için de oluşturulabilir.</li><li><strong>tar:</strong> Birden çok dosya/dizini tek bir arşiv dosyasında toplamak (ve isteğe bağlı olarak <code>gzip</code>/<code>bzip2</code>/<code>xz</code> ile sıkıştırıp yedeklemek/aktarmak) için kullanılan arşivleme aracı (Tape ARchiver).</li></ol>",
+   "ref": "2019 Güz Finali · CSE313_Final_2019_WithSol.pdf (s. 1)"
+  },
+  {
+   "id": "2019-final-s2",
+   "type": "open",
+   "group": "2019-final",
+   "topics": ["networking-and-nmcli"],
+   "exam": "final",
+   "label": "2019 Güz Finali · S2 The Internet Strikes Back (15 puan)",
+   "number": "S2",
+   "points": 15,
+   "lang": "en",
+   "paper": "exams/archive/2019-2020/final-2019-with-solutions.pdf#page=1",
+   "summary": "nmcli ile statik IPv4 bağlantısı oluşturma, DNS ekleme, etkinleştirme, ikincil IP ekleme ve yanlış subnet’teki gateway tespiti (final-eth0 vs exam-eth0).",
+   "stemHtml": "<p><code>eth0</code> aygıtı için verilen iki bağlantı tanımına göre: (1) statik bağlantı oluşturun, (2) DNS ekleyin, (3) etkinleştirin, (4) aktif olduğunu doğrulayın, (5) ikincil IP adresini hem yapılandırma dosyasını düzenleyerek hem tek komutla ekleyin, (6) mümkün olmayan bağlantı varsa nedenini belirtin.</p><div class=\"table-wrap\"><table><thead><tr><th>Özellik</th><th>Bağlantı 1</th><th>Bağlantı 2</th></tr></thead><tbody><tr><td>Name</td><td><code>final-eth0</code></td><td><code>exam-eth0</code></td></tr><tr><td>IPv4</td><td><code>192.168.11.10/16</code></td><td><code>192.168.199.10/24</code></td></tr><tr><td>Gateway</td><td><code>192.168.12.1</code></td><td><code>192.168.12.1</code></td></tr><tr><td>DNS</td><td><code>192.168.0.254</code></td><td><code>192.168.0.254</code></td></tr><tr><td>Secondary</td><td><code>10.20.30.40/24</code></td><td><code>10.20.30.40/16</code></td></tr></tbody></table></div>",
+   "hints": [
+    "<code>192.168.11.10/16</code> ağı <code>192.168.0.0 – 192.168.255.255</code> aralığını kapsar; <code>192.168.12.1</code> bu aralıktadır.",
+    "<code>192.168.199.10/24</code> ağı yalnızca <code>192.168.199.0 – 192.168.199.255</code> aralığını kapsar; <code>192.168.12.1</code> bu ağda mıdır?"
+   ],
+   "solutionHtml": "<ol><li><code>nmcli con add con-name \"final-eth0\" ifname eth0 type ethernet ipv4.method manual ipv4.addresses 192.168.11.10/16 ipv4.gateway 192.168.12.1</code> (veya kısa biçim: <code>nmcli con add con-name \"final-eth0\" ifname eth0 type ethernet ip4 192.168.11.10/16 gw4 192.168.12.1</code>)</li><li><code>nmcli con mod \"final-eth0\" ipv4.dns 192.168.0.254</code></li><li><code>nmcli con up \"final-eth0\"</code></li><li><code>nmcli con show --active</code></li><li><strong>İkincil IP ekleme:</strong><ul><li><strong>Tek komutla:</strong> <code>nmcli con mod \"final-eth0\" +ipv4.addresses 10.20.30.40/24</code> (ardından <code>nmcli con up \"final-eth0\"</code>).</li><li><strong>Yapılandırma dosyasıyla (RHEL 7/8 <code>ifcfg</code> biçimi):</strong> <code>/etc/sysconfig/network-scripts/ifcfg-final-eth0</code> dosyasına <code>IPADDR1=10.20.30.40</code> ve <code>PREFIX1=24</code> eklenir (ardından <code>nmcli con reload</code> ve <code>nmcli con up \"final-eth0\"</code>). <em>Not: RHEL 9’da keyfile dosyaları <code>/etc/NetworkManager/system-connections/final-eth0.nmconnection</code> altındadır (<code>address2=10.20.30.40/24</code>).</em></li></ul></li><li><strong>Mümkün olmayan bağlantı:</strong> <code>exam-eth0</code> geçersizdir; çünkü <code>192.168.199.10/24</code> IP adresi <code>192.168.199.0/24</code> alt ağındadır, ancak verilen gateway <code>192.168.12.1</code> farklı bir alt ağdadır (gateway mutlaka aynı subnet içinde olmalıdır).</li></ol>",
+   "note": "Resmî 2019 çözüm anahtarında 5a ve 5b maddeleri soru metnine göre ters sırayla yazılmıştır; ikisi de yukarıda doğru eşleştirilerek verilmiştir.",
+   "ref": "2019 Güz Finali · CSE313_Final_2019_WithSol.pdf (s. 1)"
+  },
+  {
+   "id": "2019-final-s3",
+   "type": "open",
+   "group": "2019-final",
+   "topics": ["users-and-groups", "file-permissions-and-umask"],
+   "exam": "final",
+   "label": "2019 Güz Finali · S3 Access of the Clones (20 puan)",
+   "number": "S3",
+   "points": 20,
+   "lang": "en",
+   "paper": "exams/archive/2019-2020/final-2019-with-solutions.pdf#page=2",
+   "summary": "İki kullanıcı ve exam grubu oluşturma, su - / su, umask 0537 ile file2.txt üretme, chown :exam ve ls -l + okuma/yazma tablosu.",
+   "stemHtml": "<ol><li>İki kullanıcı oluşturun: (a) <code>jledet</code> (<code>F1n@lEx@m</code>), (b) <code>josephl</code> (<code>f!nal3xam</code>).</li><li><code>exam</code> grubunu oluşturup her iki kullanıcıyı ekleyin.</li><li>İlk kullanıcıya kendi ev dizininde geçin, <code>Documents</code> dizinine others yazma izni verin ve içinde <code>\"This is a test file\"</code> metinli <code>file1.txt</code> oluşturun.</li><li>İlk kullanıcının dizininde kalarak ikinci kullanıcıya geçin; yeni dosyalar için varsayılan izni <em>Owner: write-only, Group: read-only, Other: none</em> yapın; <code>file1.txt</code> ile aynı içerikli <code>file2.txt</code> oluşturun.</li><li><code>root</code>’a geçip iki dosyanın grubunu <code>exam</code> yapın. <code>ls -l</code> çıktısını ve iki kullanıcının okuma/yazma tablosunu yazın.</li></ol>",
+   "hints": [
+    "Owner’ın izni <code>-w-</code> iken grup izni <code>r--</code> olsa bile, owner (User 2) dosyayı okuyamaz!"
+   ],
+   "solutionHtml": "<pre><code>useradd jledet &amp;&amp; passwd jledet\nuseradd josephl &amp;&amp; passwd josephl\ngroupadd exam\nusermod -aG exam jledet\nusermod -aG exam josephl\nsu - jledet\nchmod o+w Documents\necho \"This is a test file\" &gt; Documents/file1.txt\ncd Documents\nsu josephl\numask 0537\ncat file1.txt &gt; file2.txt\nsu\nchown :exam file1.txt file2.txt</code></pre><p><strong><code>ls -l</code> çıktısı:</strong></p><pre><code>-rw-rw-r--  jledet   exam  file1.txt\n--w-r-----  josephl  exam  file2.txt</code></pre><div class=\"table-wrap\"><table><thead><tr><th>Dosya</th><th>User 1 Read</th><th>User 1 Write</th><th>User 2 Read</th><th>User 2 Write</th></tr></thead><tbody><tr><td><code>file1.txt</code></td><td>Y</td><td>Y</td><td>Y</td><td>Y</td></tr><tr><td><code>file2.txt</code></td><td>Y</td><td>N</td><td>N</td><td>Y</td></tr></tbody></table></div>",
+   "ref": "2019 Güz Finali · CSE313_Final_2019_WithSol.pdf (s. 2)"
+  },
+  {
+   "id": "2019-final-s4",
+   "type": "open",
+   "group": "2019-final",
+   "topics": ["command-line-and-files"],
+   "exam": "final",
+   "label": "2019 Güz Finali · S4 Revenge of the Soft Link (15 puan)",
+   "number": "S4",
+   "points": 15,
+   "lang": "en",
+   "paper": "exams/archive/2019-2020/final-2019-with-solutions.pdf#page=3",
+   "summary": "Hard link (ln) ve soft link (ln -s) oluşturma, ls -l ile doğrulama ve orijinal dosya silindiğinde (rm) iki linkin akıbeti.",
+   "stemHtml": "<ol><li>S3’te oluşturulan <code>/home/jledet/Documents/file1.txt</code> için User 2’nin <code>Documents</code> dizininde <code>user1file1.txt</code> adında bir <strong>hard link</strong> oluşturun.</li><li>Hard link’in oluştuğunu nasıl doğrularsınız?</li><li>Aynı dosya için User 1’in <code>Desktop</code> dizininde <code>user1file1.txt</code> adında bir <strong>soft (symbolic) link</strong> oluşturun.</li><li>Soft link’in oluştuğunu nasıl doğrularsınız?</li><li>Orijinal dosyayı silen komutu yazın.</li><li>Orijinal dosya silindikten sonra hard link ve soft link’e ne olur?</li></ol>",
+   "hints": [
+    "Hard link doğrulamasında <code>ls -l</code> çıktısındaki 2. sütun (link count) 2 olur (veya <code>ls -li</code> aynı inode numarasını gösterir).",
+    "Soft link <code>ls -l</code> çıktısında ilk karakter <code>l</code> ve <code>ad -&gt; hedef</code> biçiminde görünür."
+   ],
+   "solutionHtml": "<ol><li><code>ln /home/jledet/Documents/file1.txt /home/josephl/Documents/user1file1.txt</code></li><li><code>ls -l</code> çıktısında link sayısının (2. sütun) <strong>2</strong> olduğu görülür (ayrıca <code>ls -li</code> her iki adın aynı inode numarasına sahip olduğunu gösterir).</li><li><code>ln -s /home/jledet/Documents/file1.txt /home/jledet/Desktop/user1file1.txt</code></li><li><code>ls -l /home/jledet/Desktop</code> çıktısında ilk karakter <code>l</code> ve <code>user1file1.txt -&gt; /home/jledet/Documents/file1.txt</code> yönlendirmesi görünür.</li><li><code>rm /home/jledet/Documents/file1.txt</code> (veya dizin içindeyken <code>rm file1.txt</code>).</li><li><strong>Sonuç:</strong> Dosya verisi (inode) hâlâ 1 link sayısına sahip olduğu için diskte kalır; <strong>hard link</strong> dosyayı sorunsuz okumaya devam eder. <strong>Soft link</strong> ise artık var olmayan bir yola işaret ettiği için <em>kırık / asılı (dangling / broken)</em> hâle gelir.</li></ol>",
+   "ref": "2019 Güz Finali · CSE313_Final_2019_WithSol.pdf (s. 3)"
+  },
+  {
+   "id": "2019-final-s5",
+   "type": "open",
+   "group": "2019-final",
+   "topics": ["services-and-ssh"],
+   "exam": "final",
+   "label": "2019 Güz Finali · S5 The Service Awakens (20 puan)",
+   "number": "S5",
+   "points": 20,
+   "lang": "en",
+   "paper": "exams/archive/2019-2020/final-2019-with-solutions.pdf#page=3",
+   "summary": "systemctl status sshd.service çıktısını (enabled + inactive dead) yorumlama, bu duruma nasıl gelindiğinin 2 senaryosu ve servisi başlatma.",
+   "stemHtml": "<ol><li><code>sshd</code> servisinin güncel durumunu gösteren komutu yazın. Çalıştırdığınızda şu çıktıyı görüyorsunuz:<pre><code>Loaded: loaded (/usr/lib/systemd/system/sshd.service; enabled; vendor preset: enabled)\nActive: inactive (dead) since Sat 2019-12-28 15:06:45 +03; 3s ago</code></pre></li><li>Bu çıktıdan ne anlıyorsunuz?</li><li><code>sshd</code> servisinin bu duruma (<code>enabled</code> + <code>inactive</code>) nasıl gelmiş olabileceğine dair <strong>iki (2)</strong> olası senaryo açıklayın.</li><li>Servisi çalışan (running) duruma geçirmek için komutu yazın.</li></ol>",
+   "hints": [
+    "<code>enabled</code>/<code>disabled</code> açılışta (boot) başlamayı, <code>active</code>/<code>inactive</code> ise şu an çalışıp çalışmadığını gösterir — ikisi birbirinden bağımsızdır."
+   ],
+   "solutionHtml": "<ol><li><code>systemctl status sshd.service</code> (veya <code>systemctl status sshd</code>)</li><li>Servis şu an <strong>durdurulmuş (inactive / dead)</strong> durumdadır, ancak sistem açılışında otomatik başlayacak şekilde <strong>etkinleştirilmiştir (enabled)</strong>.</li><li><strong>İki olası senaryo:</strong><ul><li>(a) Sistem açılışında otomatik olarak başlatıldı (<code>enabled</code> idi), ancak daha sonra bir yönetici tarafından durduruldu (<code>systemctl stop sshd</code>) veya kapandı.</li><li>(b) Sistem açılışında <code>disabled</code> olduğu için başlamadı (<code>inactive</code> kaldı), ancak sistem açıldıktan sonra <code>systemctl enable sshd</code> komutuyla (<code>--now</code> olmadan) yalnızca açılış için etkinleştirildi; <code>enable</code> servisi anında başlatmaz.</li></ul></li><li><code>systemctl start sshd.service</code> (veya <code>sudo systemctl start sshd</code>)</li></ol>",
+   "ref": "2019 Güz Finali · CSE313_Final_2019_WithSol.pdf (s. 3)"
+  },
+  {
+   "id": "2019-final-s6",
+   "type": "open",
+   "group": "2019-final",
+   "topics": ["services-and-ssh"],
+   "exam": "final",
+   "label": "2019 Güz Finali · S6 The Rise of SSH (20 puan)",
+   "number": "S6",
+   "points": 20,
+   "lang": "en",
+   "paper": "exams/archive/2019-2020/final-2019-with-solutions.pdf#page=4",
+   "summary": "Parolasız SSH kurulumu (ssh-keygen, ssh-copy-id), PermitRootLogin no, root girişi denendiğinde alınan hata mesajı ve bunun güvenlik nedeni.",
+   "stemHtml": "<p><code>remserver</code> adlı uzak sunucuya parola kullanmadan bağlanmak istiyoruz:</p><ol><li>Uzak sunucuya giriş yapmak için kullanılan yazılımın adı ve komutu nedir?</li><li>Parolasız uzak erişim kurmak için gereken komut(lar)ı yazın.</li><li>Uzak sunucuda <code>root</code> olarak doğrudan giriş yapma yetkisini nasıl kaldırırız?</li><li>Bu ayardan sonra başka bir bilgisayardan <code>root</code> olarak giriş yapmayı denerseniz hangi mesajı alırsınız?</li><li>Neden özellikle bu mesajı alırız?</li><li>Root girişi yasaklanmış olsa bile, bu ayarları değiştirmeden masaüstümüzden uzak sunucuda <code>root</code> yetkisi kazanmak için hangi adımları izleriz?</li></ol>",
+   "hints": [
+    "<code>PermitRootLogin no</code> değişikliğinin geçerli olması için <code>sshd</code> servisinin <code>reload</code>/<code>restart</code> edilmesi gerekir.",
+    "Saldırgana ‘root girişi kapalı’ demek yerine standart ‘Permission denied’ / yanlış parola hatası verilmesi bilgi sızdırmayı (information disclosure) önler."
+   ],
+   "solutionHtml": "<ol><li><strong>Secure Shell</strong> — komut: <code>ssh</code>.</li><li><code>ssh-keygen</code> (anahtar çifti üretir) ve <code>ssh-copy-id user@remserver</code> (genel anahtarı uzak sunucudaki <code>~/.ssh/authorized_keys</code> dosyasına kopyalar).</li><li>Uzak sunucudaki <code>/etc/ssh/sshd_config</code> dosyasında <code>PermitRootLogin no</code> ayarlanır (ve <code>systemctl reload sshd</code> ile yeniden yüklenir).</li><li>Doğru şifre girilse bile tekrar tekrar <strong>“Permission denied, please try again.”</strong> (yanlış parola) mesajı alınır.</li><li><strong>Neden:</strong> Saldırganların <code>root</code> girişinin devre dışı bırakıldığını veya şifrenin doğru olup olmadığını anlamasını engellemek için (bilgi sızdırmama).</li><li>Önce uzak sunucuya kayıtlı normal bir kullanıcı ile <code>ssh user@remserver</code> şeklinde giriş yapılır; ardından sunucu içinde <code>su -</code> (veya <code>sudo -i</code>) ile <code>root</code> yetkisine geçilir.</li></ol>",
+   "ref": "2019 Güz Finali · CSE313_Final_2019_WithSol.pdf (s. 4)"
+  },
+  {
+   "id": "2019-vize-q1",
+   "type": "open",
+   "group": "2019-vize",
+   "topics": ["users-and-groups", "command-line-and-files", "redirection-pipes-and-vim", "file-permissions-and-umask", "processes-and-jobs"],
+   "exam": "vize",
+   "label": "2019 Güz Vizesi · Q1 Age of Goog-Ultron (20 puan)",
+   "number": "Q1",
+   "points": 20,
+   "lang": "en",
+   "paper": "exams/archive/2019-2020/midterm-2019.pdf#page=2",
+   "summary": "Sekiz temel terim: Primary Group, Supplementary Group, Shell, Terminal, vim, umask, Process, Parent and Child Process.",
+   "stemHtml": "<p>Aşağıdaki 8 terimi tanımlayın / açıklayın:</p><ol><li>Primary Group</li><li>Supplementary Group</li><li>Shell</li><li>Terminal</li><li><code>vim</code></li><li><code>umask</code></li><li>Process</li><li>Parent and Child Process</li></ol>",
+   "hints": [
+    "Her kullanıcının tam 1 primary grubu vardır (yeni oluşturduğu dosyaların grup sahibi olur); 0 veya daha fazla supplementary grubu olabilir."
+   ],
+   "solutionHtml": "<ol><li><strong>Primary Group (Birincil Grup):</strong> Her kullanıcının mutlaka sahip olduğu tek grup (<code>/etc/passwd</code> 4. alan); kullanıcının oluşturduğu yeni dosyalar varsayılan olarak bu gruba ait olur.</li><li><strong>Supplementary Group (Ek Grup):</strong> Kullanıcının ek dosya/kaynak izinleri kazanmak için üye olabildiği 0 veya daha fazla ikincil grup (<code>/etc/group</code>).</li><li><strong>Shell (Kabuk):</strong> Kullanıcının girdiği komutları yorumlayıp işletim sistemi çekirdeğine ileten komut satırı yorumlayıcısı (örn. <code>bash</code>).</li><li><strong>Terminal:</strong> Kullanıcının kabukla etkileşim kurmasını sağlayan metin tabanlı giriş/çıkış arayüzü (konsol veya terminal öykünücü pencere).</li><li><strong>vim:</strong> Terminalde çalışan mod tabanlı metin düzenleyici (Command, Insert, Visual, Extended Command modları).</li><li><strong>umask:</strong> Yeni oluşturulan dosya ve dizinlerin varsayılan izinlerinden çıkarılacak (maskelenecek) bitleri belirleyen ayar/komut.</li><li><strong>Process (Süreç):</strong> Belleğe yüklenip çalıştırılmakta olan program örneği (kendine ait PID, bellek ve açık dosya tanımlayıcılarıyla).</li><li><strong>Parent &amp; Child Process:</strong> Yeni bir süreç oluşturan mevcut süreç <em>parent</em> (ebeveyn), onun tarafından oluşturulan (<code>fork</code>/<code>exec</code>) yeni süreç <em>child</em> (çocuk) süreçtir.</li></ol>",
+   "ref": "2019 Güz Vizesi · CSE313_Midterm_2019.pdf (s. 2)"
+  },
+  {
+   "id": "2019-vize-q2",
+   "type": "open",
+   "group": "2019-vize",
+   "topics": ["command-line-and-files"],
+   "exam": "vize",
+   "label": "2019 Güz Vizesi · Q2 The Incredible Bulk…File Creation (15 puan)",
+   "number": "Q2",
+   "points": 15,
+   "lang": "en",
+   "paper": "exams/archive/2019-2020/midterm-2019.pdf#page=3",
+   "summary": "Brace expansion kullanarak ~/Documents/MCU altında Films (6 dosya) ve TV (48 dosya) dizin ve boş dosyalarını oluşturma.",
+   "stemHtml": "<p>Kullanıcının <code>Documents</code> dizini içinde <code>MCU</code>, onun içinde <code>Films</code> ve <code>TV</code> dizinlerini oluşturun. Ardından:</p><ul><li><code>Films</code> içinde <code>IronManX.mov</code> ve <code>ThorX.mov</code> (<code>X</code> = 1..3; toplam 6 boş dosya) oluşturun.</li><li><code>TV</code> içinde <code>AgentsOfShield_seasonX_episodeY.mov</code> (<code>X</code> = 1..6, <code>Y</code> = 1..8; toplam 48 boş dosya) oluşturun.</li></ul>",
+   "hints": [
+    "<code>mkdir -p</code> üst dizinleri otomatik oluşturur; <code>{a,b}</code> ve <code>{1..6}</code> brace expansion ile tek satırda onlarca dosya adı üretilebilir."
+   ],
+   "solutionHtml": "<pre><code>mkdir -p ~/Documents/MCU/{Films,TV}\ntouch ~/Documents/MCU/Films/{IronMan,Thor}{1..3}.mov\ntouch ~/Documents/MCU/TV/AgentsOfShield_season{1..6}_episode{1..8}.mov</code></pre><p><strong>Doğrulama:</strong> <code>{IronMan,Thor}{1..3}</code> → $2 \\times 3 = 6$ dosya; <code>season{1..6}_episode{1..8}</code> → $6 \\times 8 = 48$ dosya üretir.</p>",
+   "ref": "2019 Güz Vizesi · CSE313_Midterm_2019.pdf (s. 3)"
+  },
+  {
+   "id": "2019-vize-q3",
+   "type": "open",
+   "group": "2019-vize",
+   "topics": ["redirection-pipes-and-vim"],
+   "exam": "vize",
+   "label": "2019 Güz Vizesi · Q3 Infini-tee Commands (25 puan)",
+   "number": "Q3",
+   "points": 25,
+   "lang": "en",
+   "paper": "exams/archive/2019-2020/midterm-2019.pdf#page=4",
+   "summary": "Üç standart kanal, tüm redirection operatörleri, pipeline işleyişi, tee komutu ve özgün örnek.",
+   "stemHtml": "<ol type=\"a\"><li>Süreçlerin kullandığı üç ana kanalı açıklayın.</li><li>Farklı yönlendirme (redirection) operatörlerini listeleyip açıklayın.</li><li>Bir pipeline nasıl çalışır?</li><li><code>tee</code> komutu ne yapar?</li><li>Derste/metinde geçmeyen özgün bir redirection veya pipeline örneği verip ne yaptığını açıklayın.</li></ol>",
+   "hints": [
+    "Redirection listesinde en az <code>&gt;</code>, <code>&gt;&gt;</code>, <code>2&gt;</code>, <code>2&gt;&gt;</code>, <code>&amp;&gt;</code> (veya <code>&gt; dosya 2&gt;&amp;1</code>) ve <code>&lt;</code> operatörlerine yer verin."
+   ],
+   "solutionHtml": "<ol type=\"a\"><li><strong>Üç kanal:</strong> <code>0</code> (stdin — standart girdi), <code>1</code> (stdout — standart çıktı), <code>2</code> (stderr — standart hata çıktısı).</li><li><strong>Redirection operatörleri:</strong><ul><li><code>&gt; dosya</code>: stdout’u dosyaya yazar (varsa üzerine yazar / sıfırlar).</li><li><code>&gt;&gt; dosya</code>: stdout’u dosyanın sonuna ekler (append).</li><li><code>2&gt; dosya</code> / <code>2&gt;&gt; dosya</code>: stderr’i dosyaya yazar / sona ekler (<code>2&gt; /dev/null</code> hataları gizler).</li><li><code>&amp;&gt; dosya</code> (veya <code>&gt; dosya 2&gt;&amp;1</code>): hem stdout hem stderr’i aynı dosyaya yönlendirir; <code>&amp;&gt;&gt;</code> ikisini sona ekler.</li><li><code>&lt; dosya</code>: stdin girdisini bir dosyadan okur.</li></ul></li><li><strong>Pipeline (<code>|</code>):</strong> Soldaki komutun <code>stdout</code> çıktısını geçici dosya oluşturmadan doğrudan sağdaki komutun <code>stdin</code> girdisine aktarır.</li><li><strong><code>tee</code>:</strong> Stdin’den aldığı veriyi T borusu gibi ikiye ayırır: hem belirtilen dosyaya yazar (<code>-a</code> ile sona ekler) hem de <code>stdout</code>’a (terminale veya sonraki komuta) iletir.</li><li><strong>Örnek:</strong> <code>ls -l /etc 2&gt; /dev/null | tee etc_list.txt | wc -l</code> — <code>/etc</code> içeriğini listeler, hataları gizler, listeyi <code>etc_list.txt</code>’ye kaydederken aynı anda toplam satır sayısını ekrana basar.</li></ol>",
+   "ref": "2019 Güz Vizesi · CSE313_Midterm_2019.pdf (s. 4)"
+  },
+  {
+   "id": "2019-vize-q4",
+   "type": "open",
+   "group": "2019-vize",
+   "topics": ["file-permissions-and-umask", "users-and-groups"],
+   "exam": "vize",
+   "label": "2019 Güz Vizesi · Q4 Guardians of the Directories (20 puan)",
+   "number": "Q4",
+   "points": 20,
+   "lang": "en",
+   "paper": "exams/archive/2019-2020/midterm-2019.pdf#page=5",
+   "summary": "MCU kullanıcı/grup oluşturma komutları ve starktower/evilPlans/mcu üzerinde okuma, düzenleme, chmod g+x, listeleme ve silme izin analizi.",
+   "stemHtml": "<pre><code>Users &amp; groups:\nthor   : thor, asgard, avengers\nloki   : loki, asgard, villains\nhulk   : hulk, avengers\npquill : pquill, guardians\n\ndrwxrwxr-x  hulk    avengers  mcu\n  -rw-r--r--  pquill  pquill    gamora\n  --wxrw--w-  tstark  avengers  starktower\n  -rwxrw----  loki    villains  evilPlans\n  -r--r--r--  thor    asgard    disney</code></pre><ol><li>Bu kullanıcılardan ikisini ve iki grubu oluşturup kullanıcıları ilgili gruplarına ekleyen komutları yazın.</li><li>Verilen özniteliklere göre yanıtlayın: (a) <code>starktower</code>’ı görüntüleyebilenler? (b) <code>evilPlans</code>’ı düzenleyebilenler? (c) <code>villains</code> grubuna <code>evilPlans</code>’ı çalıştırma izni nasıl verilir? (d) <code>mcu</code> dizinindeki dosya listesini görebilenler? (e) <code>evilPlans</code> dosyasını silebilenler?</li></ol>",
+   "hints": [
+    "2019 vizesinde kullanıcı listesinde <code>tstark</code> yoktur; yalnızca <code>thor</code>, <code>loki</code>, <code>hulk</code>, <code>pquill</code> değerlendirilir (<code>tstark</code> dosyanın sahibidir)."
+   ],
+   "solutionHtml": "<ol><li><strong>Örnek komutlar (<code>thor</code> ve <code>loki</code>):</strong><pre><code>sudo groupadd asgard\nsudo groupadd avengers\nsudo groupadd villains\nsudo useradd thor &amp;&amp; sudo usermod -aG asgard,avengers thor\nsudo useradd loki &amp;&amp; sudo usermod -aG asgard,villains loki</code></pre></li><li><strong>İzin analizi:</strong><ul><li>(a) <code>starktower</code> (<code>--wxrw--w- tstark avengers</code>) içeriğini görebilenler: <strong>thor, hulk</strong> (<code>avengers</code> grubunda <code>r</code> izni var; <code>tstark</code> owner olduğu için <code>-wx</code> eşleşir ve okuyamaz).</li><li>(b) <code>evilPlans</code> (<code>-rwxrw---- loki villains</code>) dosyasını düzenleyebilenler: <strong>loki</strong> (listedeki diğer kullanıcılar <code>villains</code> grubunda değil).</li><li>(c) <code>chmod g+x evilPlans</code> (veya octal: <code>chmod 770 evilPlans</code>).</li><li>(d) <code>mcu</code> (<code>drwxrwxr-x</code>) dizinini listeleyebilenler: <strong>Hepsi (thor, loki, hulk, pquill)</strong> — owner, group ve others’ta <code>r</code> var.</li><li>(e) <code>evilPlans</code>’ı silebilenler: <strong>hulk, thor</strong> (dosya silme yetkisi <code>mcu</code> dizininin <code>w</code>+<code>x</code> iznine bağlıdır; <code>hulk</code> owner, <code>thor</code> <code>avengers</code> grubundadır; <code>loki</code> dosyanın sahibi olsa bile silemez!).</li></ul></li></ol>",
+   "ref": "2019 Güz Vizesi · CSE313_Midterm_2019.pdf (s. 5)"
+  },
+  {
+   "id": "2019-vize-q5",
+   "type": "open",
+   "group": "2019-vize",
+   "topics": ["processes-and-jobs"],
+   "exam": "vize",
+   "label": "2019 Güz Vizesi · Q5 The Walking Dead (20 puan)",
+   "number": "Q5",
+   "points": 20,
+   "lang": "en",
+   "paper": "exams/archive/2019-2020/midterm-2019.pdf#page=6",
+   "summary": "Çalışan süreçleri görüntüleme, parent–child yaşam döngüsü, zombie durumu, parent’ın uyanınca ilk yaptığı iş ve ps çıktısında görünmeyen X (dead) durumu.",
+   "stemHtml": "<ol type=\"a\"><li>Şu an çalışan süreçleri nasıl görebiliriz? Hangi komutu kullanırız?</li><li>Bir çocuk süreç (child process) çalışırken ebeveyn sürece (parent process) ne olur?</li><li>Bir çocuk süreç çalışmasını bitirip çıktığında (exit) ne olur? Bu süreci tanımlamak için hangi terim kullanılır?</li><li>Kontrol ebeveyn sürece geri döndüğünde ve ebeveyn “uyandığında” yaptığı ilk iş nedir?</li><li>Hangi süreç durumu süreç listeleme araçlarında (<code>ps</code>/<code>top</code>) <strong>görünmez</strong>? Neden?</li></ol>",
+   "hints": [
+    "RH124 Chapter 8’deki süreç durumları tablosunu hatırlayın: <code>R</code>, <code>S</code>, <code>D</code>, <code>T</code>, <code>Z</code> ve <code>X</code>."
+   ],
+   "solutionHtml": "<ol type=\"a\"><li><code>ps</code> (örn. <code>ps aux</code> veya <code>ps -ef</code>) ile anlık görüntü, <code>top</code> (veya <code>htop</code>) ile canlı görünüm alınır.</li><li>Ön planda (foreground) çalıştırılan bir çocuk süreç yürütülürken ebeveyn süreç uykuya (sleeping / waiting) geçer ve çocuğun bitmesini bekler.</li><li>Çocuk süreç bellek ve kaynaklarının çoğunu serbest bırakır ancak çıkış kodunu (exit status) ebeveynine iletmek üzere süreç tablosunda bir kayıt olarak kalır. Bu sürece <strong>zombie process</strong> (<code>Z</code> durumu) denir.</li><li>Ebeveyn süreç uyandığında yaptığı ilk iş, çocuk sürecin çıkış durumunu okuyup süreç tablosundan temizlemektir (<em>reaping</em> / <code>wait()</code> — çocuk kendi kaydını temizleyemez).</li><li><strong>Dead (<code>X</code>)</strong> durumu süreç listeleme araçlarında görülmez; çünkü bir süreç <code>X</code> durumuna geçtiği anda tüm kaynakları ve süreç tablosundaki kaydı kernel tarafından hemen kaldırılır (artık var olmadığı için listelenemez).</li></ol>",
+   "ref": "2019 Güz Vizesi · CSE313_Midterm_2019.pdf (s. 6)"
+  },
+  {
+   "id": "prac-cli-1",
+   "type": "mcq",
+   "group": "alistirma",
+   "topics": ["command-line-and-files"],
+   "exam": "practice",
+   "stem": "Bir dosya için oluşturulan hard link ve soft (symbolic) link varken orijinal dosya `rm` ile silinirse ne olur?",
+   "options": [
+    "Hard link dosyaya erişmeye devam eder; soft link kırık (dangling) hâle gelir.",
+    "Hem hard link hem soft link bozulur ve veri hemen silinir.",
+    "Soft link dosyaya erişmeye devam eder; hard link silinir.",
+    "rm komutu link sayısı 1’den büyük olduğu için hata verir ve dosyayı silmez."
+   ],
+   "answer": 0,
+   "why": "Hard link aynı inode’a doğrudan işaret eder; orijinal ad silinince link sayısı 2’den 1’e düşer ve veri korunur. Soft link ise silinen dosya yoluna işaret ettiği için kırık (dangling) olur.",
+   "ref": "Alıştırma · RH124 Ch 3 & CSE 341 slaytları"
+  },
+  {
+   "id": "prac-cli-2",
+   "type": "mcq",
+   "group": "alistirma",
+   "topics": ["command-line-and-files"],
+   "exam": "practice",
+   "stem": "`touch lab{A,B}_{1..4}.txt` komutu tek seferde kaç adet dosya oluşturur?",
+   "options": [
+    "6",
+    "8",
+    "4",
+    "2"
+   ],
+   "answer": 1,
+   "why": "Brace expansion Kartezyen çarpım üretir: `{A,B}` (2 seçenek) × `{1..4}` (4 seçenek) = 8 dosya.",
+   "ref": "Alıştırma · RH124 Ch 3 & CSE 341 slaytları"
+  },
+  {
+   "id": "prac-io-1",
+   "type": "mcq",
+   "group": "alistirma",
+   "topics": ["redirection-pipes-and-vim"],
+   "exam": "practice",
+   "stem": "10 satırlık `notlar.txt` dosyası üzerinde `tail -n 4 notlar.txt > notlar.txt` çalıştırılırsa `notlar.txt` dosyasının yeni içeriği ne olur?",
+   "options": [
+    "Dosyanın son 4 satırı kalır.",
+    "Dosya tamamen boşalır (0 bayt olur).",
+    "Son 4 satır dosyanın sonuna tekrar eklenir.",
+    "Bash hata verir ve dosyaya dokunmaz."
+   ],
+   "answer": 1,
+   "why": "Kabuk, `tail` komutunu çalıştırmadan ÖNCE `> notlar.txt` yönlendirmesini açıp dosyayı 0 bayta sıfırlar (truncate). `tail` boş dosyayı okuduğu için sonuç boş kalır (Midterm Review Slide 8!).",
+   "ref": "Alıştırma · CSE 341 Midterm Review & RH124 Ch 5"
+  },
+  {
+   "id": "prac-io-2",
+   "type": "mcq",
+   "group": "alistirma",
+   "topics": ["redirection-pipes-and-vim"],
+   "exam": "practice",
+   "stem": "Bir komutun yalnızca hata çıktılarını (`stderr`) ekrandan gizleyip normal çıktısını (`stdout`) terminale basmak için hangisi kullanılır?",
+   "options": [
+    "komut > /dev/null",
+    "komut 2> /dev/null",
+    "komut &> /dev/null",
+    "komut 1> /dev/null"
+   ],
+   "answer": 1,
+   "why": "Dosya tanımlayıcısı `2` standart hata (`stderr`) kanalıdır; `2> /dev/null` yalnızca hataları çöpe atar, `stdout` (`1`) ekranda kalır.",
+   "ref": "Alıştırma · RH124 Ch 5 & CSE 341 slaytları"
+  },
+  {
+   "id": "prac-usr-1",
+   "type": "mcq",
+   "group": "alistirma",
+   "topics": ["users-and-groups"],
+   "exam": "practice",
+   "stem": "`su alice` ile `su - alice` komutları arasındaki temel fark nedir?",
+   "options": [
+    "`su - alice` bir login shell başlatır, ortam değişkenlerini sıfırlar ve alice’in ev dizinine geçer; `su alice` mevcut çalışma dizinini ve ortamı korur.",
+    "`su alice` parola istemez, `su - alice` her zaman root parolası ister.",
+    "`su alice` kullanıcıyı kilitler, `su - alice` kilidi açar.",
+    "Aralarında hiçbir fark yoktur."
+   ],
+   "answer": 0,
+   "why": "Tire (`-` / `-l`) seçeneği tam bir login oturumu başlatır (`HOME`, `PATH`, çalışma dizini hedef kullanıcıya göre ayarlanır). Tire olmadan mevcut dizinde kalınır.",
+   "ref": "Alıştırma · RH124 Ch 6 & CSE 341 HW2"
+  },
+  {
+   "id": "prac-usr-2",
+   "type": "mcq",
+   "group": "alistirma",
+   "topics": ["users-and-groups"],
+   "exam": "practice",
+   "stem": "Zaten `wheel` ek grubunda olan `efe` kullanıcısını mevcut ek gruplarını kaybetmeden `developers` grubuna da eklemek için doğru komut hangisidir?",
+   "options": [
+    "sudo usermod -G developers efe",
+    "sudo usermod -aG developers efe",
+    "sudo usermod --gid developers efe",
+    "sudo groupadd developers efe"
+   ],
+   "answer": 1,
+   "why": "`-G` tek başına kullanılırsa kullanıcının diğer tüm supplementary gruplarını siler! `-aG` (append + supplementary groups) mevcut grupları koruyarak ekleme yapar; `--gid` (`-g`) ise primary grubu değiştirir.",
+   "ref": "Alıştırma · RH124 Ch 6 & CSE 341 slaytları"
+  },
+  {
+   "id": "prac-perm-1",
+   "type": "mcq",
+   "group": "alistirma",
+   "topics": ["file-permissions-and-umask"],
+   "exam": "practice",
+   "stem": "`--w-r----- josephl exam file2.txt` dosyası için `josephl` kullanıcısı aynı zamanda `exam` grubunun üyesidir. `josephl` bu dosyayı okuyabilir mi?",
+   "options": [
+    "Evet, çünkü `exam` grubunun okuma (`r`) izni vardır.",
+    "Hayır, çünkü `josephl` dosyanın sahibidir ve yalnızca owner bitleri (`-w-`) değerlendirilir.",
+    "Evet, yalnızca `sudo` kullanmadan `cat` çalıştırırsa okuyabilir.",
+    "Hayır, çünkü others bölümünde izin yoktur."
+   ],
+   "answer": 1,
+   "why": "Linux dosya izinleri en özgül eşleşme (owner → group → other) kuralıyla uygulanır ve kümülatif değildir. `josephl` sahip olduğu için yalnızca `-w-` uygulanır; okuma izni yoktur.",
+   "ref": "Alıştırma · RH124 Ch 7 & CSE 341 slaytları"
+  },
+  {
+   "id": "prac-perm-2",
+   "type": "mcq",
+   "group": "alistirma",
+   "topics": ["file-permissions-and-umask"],
+   "exam": "practice",
+   "stem": "Bir kabuk oturumunda `umask 0027` ayarlandığında yeni oluşturulan bir **normal dosya** ve bir **dizin** hangi izinleri alır?",
+   "options": [
+    "Dosya: `640` (`rw-r-----`), Dizin: `750` (`rwxr-x---`)",
+    "Dosya: `750` (`rwxr-x---`), Dizin: `640` (`rw-r-----`)",
+    "Dosya: `660` (`rw-rw----`), Dizin: `770` (`rwxrwx---`)",
+    "Dosya: `027` (`----w-rwx`), Dizin: `027` (`----w-rwx`)"
+   ],
+   "answer": 0,
+   "why": "Dosyalar taban `666` (`rw-rw-rw-`) ile başlar: `666 & ~027 = 640`. Dizinler taban `777` (`rwxrwxrwx`) ile başlar: `777 & ~027 = 750`.",
+   "ref": "Alıştırma · RH124 Ch 7 & CSE 341 slaytları"
+  },
+  {
+   "id": "prac-proc-1",
+   "type": "mcq",
+   "group": "alistirma",
+   "topics": ["processes-and-jobs"],
+   "exam": "practice",
+   "stem": "Bir süreç `SIGTERM (15)` sinyaline yanıt vermediğinde onu kernel düzeyinde zorla sonlandırmak için hangi sinyal gönderilir?",
+   "options": [
+    "SIGHUP (1)",
+    "SIGINT (2)",
+    "SIGKILL (9)",
+    "SIGCONT (18)"
+   ],
+   "answer": 2,
+   "why": "`SIGKILL (9)` süreç tarafından yakalanamaz veya yok sayılamaz; çekirdek süreci anında sonlandırır. Önce temiz kapanış için `SIGTERM (15)` denenmelidir.",
+   "ref": "Alıştırma · RH124 Ch 8 & CSE 341 slaytları"
+  },
+  {
+   "id": "prac-proc-2",
+   "type": "mcq",
+   "group": "alistirma",
+   "topics": ["processes-and-jobs"],
+   "exam": "practice",
+   "stem": "4 mantıksal CPU çekirdeğine sahip bir sunucuda `uptime` çıktısı `load average: 4.00, 3.80, 3.50` gösteriyor. Bu değer ne anlama gelir?",
+   "options": [
+    "Sistem %400 aşırı yüklenmiştir ve 4 kat yavaştır.",
+    "Son 1 dakikada ortalama 4 süreç çalışır/bekler durumdadır; 4 çekirdek tam kapasiteye yakın (%100) doludur.",
+    "Son 15 dakikada 4 süreç zombie durumuna geçmiştir.",
+    "Sunucunun belleğinin %4’ü kullanılmaktadır."
+   ],
+   "answer": 1,
+   "why": "Load average, son 1, 5 ve 15 dakikadaki çalıştırılabilir veya kesintisiz I/O bekleyen ortalama süreç sayısıdır. Çekirdek sayısına bölündüğünde (4.00 / 4 = 1.0) tam kapasiteye işaret eder.",
+   "ref": "Alıştırma · RH124 Ch 8 & CSE 341 slaytları"
+  },
+  {
+   "id": "prac-svc-1",
+   "type": "mcq",
+   "group": "alistirma",
+   "topics": ["services-and-ssh"],
+   "exam": "practice",
+   "stem": "Çalışmakta olan `sshd` servisinin yapılandırma dosyasını (`/etc/ssh/sshd_config`) değiştirdiniz. Servisin PID’ini değiştirmeden yeni ayarı okutmak için hangi komut kullanılır?",
+   "options": [
+    "systemctl reload sshd",
+    "systemctl restart sshd",
+    "systemctl enable sshd",
+    "systemctl mask sshd"
+   ],
+   "answer": 0,
+   "why": "`reload` mevcut süreci durdurmadan (PID’i değiştirmeden) yapılandırmayı yeniden okur; `restart` durdurup yeni bir PID ile başlatır.",
+   "ref": "Alıştırma · RH124 Ch 9–10 & CSE 341 HW3"
+  },
+  {
+   "id": "prac-svc-2",
+   "type": "mcq",
+   "group": "alistirma",
+   "topics": ["services-and-ssh"],
+   "exam": "practice",
+   "stem": "SSH anahtar tabanlı kimlik doğrulamada (`ssh-keygen` + `ssh-copy-id`), uzak sunucudaki `~/.ssh/authorized_keys` dosyasına hangi anahtar kopyalanır?",
+   "options": [
+    "Yalnızca genel anahtar (public key, örn. `id_ed25519.pub` veya `id_rsa.pub`)",
+    "Yalnızca özel anahtar (private key, örn. `id_rsa`)",
+    "Hem özel hem genel anahtar birlikte",
+    "Uzak sunucunun `/etc/shadow` satırı"
+   ],
+   "answer": 0,
+   "why": "Özel anahtar (private key) asla istemciden dışarı kopyalanmaz; yalnızca genel anahtar (`.pub`) uzak sunucudaki `authorized_keys` dosyasına eklenir.",
+   "ref": "Alıştırma · RH124 Ch 10 & CSE 341 slaytları"
+  },
+  {
+   "id": "prac-net-1",
+   "type": "mcq",
+   "group": "alistirma",
+   "topics": ["networking-and-nmcli"],
+   "exam": "practice",
+   "stem": "IPv4 adresi `192.168.50.25/24` olarak ayarlanan bir ağ arayüzü için aşağıdakilerden hangisi geçerli bir default gateway adresidir?",
+   "options": [
+    "192.168.1.1",
+    "192.168.50.1",
+    "192.168.51.1",
+    "10.0.0.1"
+   ],
+   "answer": 1,
+   "why": "`/24` öneki ilk üç oktetin (`192.168.50.`) aynı olmasını gerektirir. Default gateway mutlaka arayüzle aynı alt ağda (`192.168.50.1–254`) bulunmalıdır.",
+   "ref": "Alıştırma · RH124 Ch 12 & CSE 341 slaytları"
+  },
+  {
+   "id": "prac-net-2",
+   "type": "mcq",
+   "group": "alistirma",
+   "topics": ["networking-and-nmcli"],
+   "exam": "practice",
+   "stem": "`nmcli con mod \"web-eth0\" +ipv4.addresses 10.20.30.40/24` komutundaki `+` işareti ne işe yarar?",
+   "options": [
+    "Mevcut IPv4 adreslerini silmeden ikincil bir IPv4 adresi ekler.",
+    "Bağlantıyı otomatik olarak `up` durumuna geçirir.",
+    "DHCP istemcisini devre dışı bırakır.",
+    "DNS sunucusunu öncelikli yapar."
+   ],
+   "answer": 0,
+   "why": "`nmcli con mod` içinde `+` öneki çok değerli bir özelliğe (örn. `ipv4.addresses`, `ipv4.dns`) mevcut değerleri ezmeden yeni değer ekler; `-` ise çıkarır.",
+   "ref": "Alıştırma · RH124 Ch 12 & CSE 341 slaytları"
+  },
+  {
+   "id": "prac-pkg-1",
+   "type": "mcq",
+   "group": "alistirma",
+   "topics": ["archiving-packages-filesystems"],
+   "exam": "practice",
+   "stem": "`/etc` dizinini `gzip` sıkıştırmasıyla `/tmp/etc-backup.tar.gz` arşivine paketlemek için hangi `tar` komutu doğrudur?",
+   "options": [
+    "tar -czf /tmp/etc-backup.tar.gz /etc",
+    "tar -xzf /tmp/etc-backup.tar.gz /etc",
+    "tar -tzf /tmp/etc-backup.tar.gz /etc",
+    "tar -cjf /tmp/etc-backup.tar.gz /etc"
+   ],
+   "answer": 0,
+   "why": "`-c` yeni arşiv oluşturur (create), `-z` gzip sıkıştırması uygular, `-f` arşiv dosya adını belirtir. (`-x` açar, `-t` listeler, `-j` bzip2 kullanır.)",
+   "ref": "Alıştırma · RH124 Ch 12–13 & CSE 341 slaytları"
+  },
+  {
+   "id": "prac-pkg-2",
+   "type": "mcq",
+   "group": "alistirma",
+   "topics": ["archiving-packages-filesystems"],
+   "exam": "practice",
+   "stem": "RHEL 9’da `/etc/ssh/sshd_config` dosyasının hangi kurulu RPM paketinden geldiğini bulmak için hangi komut kullanılır?",
+   "options": [
+    "rpm -qf /etc/ssh/sshd_config",
+    "rpm -qa /etc/ssh/sshd_config",
+    "dnf remove /etc/ssh/sshd_config",
+    "lsblk /etc/ssh/sshd_config"
+   ],
+   "answer": 0,
+   "why": "`rpm -qf <dosya>` (query file) belirtilen dosyanın hangi kurulu pakete ait olduğunu sorgular; `-qa` ise tüm kurulu paketleri listeler.",
+   "ref": "Alıştırma · RH124 Ch 13 & CSE 341 slaytları"
+  }
+ ]
+}

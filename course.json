@@ -1,0 +1,211 @@
+{
+ "$schema": "https://raw.githubusercontent.com/AkdenizOS/.github/main/schemas/course.schema.json",
+ "version": 2,
+ "code": "CSE 341",
+ "slug": "cse-341",
+ "repo": "CSE-341-Fundamentals-of-System-Administration",
+ "title": "Fundamentals of System Administration",
+ "program": "cse",
+ "year": 3,
+ "lead": "Linux komut satırı, dosya ve link yönetimi, I/O yönlendirme, kullanıcı/grup izinleri, umask, süreçler, systemd, SSH ve nmcli ağ yapılandırması; 2019–2021 çıkmış sınavlarıyla.",
+ "start": {
+  "title": "İlk dersten başla",
+  "page": "?konu=command-line-and-files"
+ },
+ "questions": "exams/questions.json",
+ "parts": [
+  {
+   "id": "temeller-ve-dosyalar",
+   "title": "Komut satırı, dosyalar ve I/O",
+   "note": "Dosya sistemi hiyerarşisi, brace expansion, hard/soft link, redirection, pipeline, tee ve vim",
+   "exam": "vize",
+   "items": [
+    {
+     "kind": "lesson",
+     "slug": "command-line-and-files",
+     "file": "lessons/command-line-and-files.html",
+     "title": "Komut satırı, dosya sistemi ve link’ler",
+     "lecture": "W1–W3 · RH124 Ch 1–3",
+     "min": 24,
+     "desc": "Absolute/relative path, brace expansion, globbing ve hard/soft link yaşam döngüsü."
+    },
+    {
+     "kind": "lesson",
+     "slug": "redirection-pipes-and-vim",
+     "file": "lessons/redirection-pipes-and-vim.html",
+     "title": "I/O yönlendirme, pipeline, tee ve vim",
+     "lecture": "W4 · RH124 Ch 4–5",
+     "min": 22,
+     "desc": "stdin/stdout/stderr kanalları, redirection operatörleri, | ve tee, vim modları."
+    }
+   ]
+  },
+  {
+   "id": "kullanici-ve-erisim",
+   "title": "Kullanıcılar, gruplar ve dosya izinleri",
+   "note": "passwd/shadow, su/sudo, en özgül eşleşme kuralı, chmod/chown ve umask hesapları",
+   "exam": "vize",
+   "items": [
+    {
+     "kind": "lesson",
+     "slug": "users-and-groups",
+     "file": "lessons/users-and-groups.html",
+     "title": "Kullanıcılar, gruplar, su ve sudo",
+     "lecture": "W5 · RH124 Ch 6",
+     "min": 24,
+     "desc": "UID/GID, /etc/passwd ve /etc/shadow, useradd/usermod -aG, su vs su - vs sudo."
+    },
+    {
+     "kind": "lesson",
+     "slug": "file-permissions-and-umask",
+     "file": "lessons/file-permissions-and-umask.html",
+     "title": "Dosya izinleri, chown ve umask",
+     "lecture": "W6 · RH124 Ch 7",
+     "min": 30,
+     "desc": "Dosya vs dizin rwx anlamları, MCU izin matrisleri, umask bit maskesi ve SUID/SGID/Sticky."
+    }
+   ]
+  },
+  {
+   "id": "surecler-servisler-ssh",
+   "title": "Süreçler, servisler, SSH ve loglar",
+   "note": "Process durumları, zombie, job control, systemd active/enabled matrisi ve parolasız SSH",
+   "exam": "final",
+   "items": [
+    {
+     "kind": "lesson",
+     "slug": "processes-and-jobs",
+     "file": "lessons/processes-and-jobs.html",
+     "title": "Süreçler, durumlar, job control ve sinyaller",
+     "lecture": "W7 · RH124 Ch 8",
+     "min": 24,
+     "desc": "Parent–child, zombie (Z), dead (X), ps/top/load average, bg/fg ve SIGTERM/SIGKILL."
+    },
+    {
+     "kind": "lesson",
+     "slug": "services-and-ssh",
+     "file": "lessons/services-and-ssh.html",
+     "title": "systemd servisleri, SSH ve sistem logları",
+     "lecture": "W9–W10 · RH124 Ch 9–11",
+     "min": 26,
+     "desc": "systemctl status/enable/start/reload, ssh-keygen/ssh-copy-id, PermitRootLogin ve journalctl."
+    }
+   ]
+  },
+  {
+   "id": "ag-arsiv-paket",
+   "title": "Ağ, arşivleme, paketler ve dosya sistemleri",
+   "note": "IPv4 alt ağ/gateway kuralı, nmcli, tar, dnf/rpm ve mount/fstab",
+   "exam": "final",
+   "items": [
+    {
+     "kind": "lesson",
+     "slug": "networking-and-nmcli",
+     "file": "lessons/networking-and-nmcli.html",
+     "title": "Ağ temelleri, IPv4 alt ağlar ve nmcli",
+     "lecture": "W11 · RH124 Ch 12",
+     "min": 26,
+     "desc": "Device vs connection, CIDR/gateway doğrulaması, nmcli con add/mod/up ve ikincil IP."
+    },
+    {
+     "kind": "lesson",
+     "slug": "archiving-packages-filesystems",
+     "file": "lessons/archiving-packages-filesystems.html",
+     "title": "Arşivleme, yazılım paketleri ve dosya sistemleri",
+     "lecture": "W11–W14 · RH124 Ch 12–15",
+     "min": 20,
+     "desc": "tar/gzip/bzip2/xz, scp/rsync, dnf ve rpm, lsblk/df/du/mount ve find/locate."
+    }
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "group": "Red Hat Academy · RH124 9.0",
+   "title": "RH124 9.0 · Chapters 1–7 (Introduction, CLI, Files, Help, Text, Users, Access)",
+   "file": "resources/books/rh124-9.0-chapters-01-07.pdf"
+  },
+  {
+   "group": "Red Hat Academy · RH124 9.0",
+   "title": "RH124 9.0 · Chapter 8 (Monitoring and Managing Processes)",
+   "file": "resources/books/rh124-9.0-chapter-08-processes.pdf"
+  },
+  {
+   "group": "Slaytlar · Joseph Ledet",
+   "title": "Lecture 01 · Introduction & Course Outline",
+   "file": "resources/slides/lecture-01-introduction.pptx"
+  },
+  {
+   "group": "Slaytlar · Joseph Ledet",
+   "title": "Midterm Review (2023 Güz)",
+   "file": "resources/slides/midterm-review-2023.pptx"
+  },
+  {
+   "group": "Slaytlar · Joseph Ledet",
+   "title": "Final Review (2023 Güz)",
+   "file": "resources/slides/final-review-2023.pptx"
+  },
+  {
+   "group": "Slaytlar · Joseph Ledet",
+   "title": "Final Review (2024 Güz)",
+   "file": "resources/slides/final-review-2024.pptx"
+  },
+  {
+   "group": "Öğrenci Notları",
+   "title": "What is Linux & Open-Source",
+   "file": "resources/notes/what-is-linux.md"
+  },
+  {
+   "group": "Öğrenci Notları",
+   "title": "Command Line Notu",
+   "file": "resources/notes/command-line.md"
+  },
+  {
+   "group": "Öğrenci Notları",
+   "title": "Sunum Notları (Cloud, DevOps, CTI, Agile)",
+   "file": "resources/notes/presentations.md"
+  }
+ ],
+ "assignments": [
+  {
+   "title": "HW1 · Chapters 1–5 (Yönerge)",
+   "file": "assignments/hw01-command-line-files/instructions.pdf"
+  },
+  {
+   "title": "HW1 · Öğrenci Çözümü (Doğukan Çelik)",
+   "file": "assignments/hw01-command-line-files/solution-dogukan-celik.pdf"
+  },
+  {
+   "title": "HW1 · Öğrenci Çözümü (Aslı Türkoğlu)",
+   "file": "assignments/hw01-command-line-files/solution-asli-turkoglu.docx"
+  },
+  {
+   "title": "HW1 · Hafta 3 Alıştırma Çözümü (20190808004)",
+   "file": "assignments/hw01-command-line-files/solution-20190808004.txt"
+  },
+  {
+   "title": "HW2 · Chapters 5–7 (Yönerge)",
+   "file": "assignments/hw02-users-groups-permissions/instructions.pdf"
+  },
+  {
+   "title": "HW2 · Öğrenci Çözümü (Doğukan Çelik · PDF)",
+   "file": "assignments/hw02-users-groups-permissions/solution-dogukan-celik.pdf"
+  },
+  {
+   "title": "HW2 · Öğrenci Çözümü (Doğukan Çelik · DOCX)",
+   "file": "assignments/hw02-users-groups-permissions/solution-dogukan-celik.docx"
+  },
+  {
+   "title": "HW2 · Öğrenci Çözümü (Aslı Türkoğlu)",
+   "file": "assignments/hw02-users-groups-permissions/solution-asli-turkoglu.pdf"
+  },
+  {
+   "title": "HW3 · Services, SSH & Networking (Aslı Türkoğlu)",
+   "file": "assignments/hw03-services-ssh-networking/solution-asli-turkoglu.pdf"
+  },
+  {
+   "title": "HW4 · Sunum Değerlendirmeleri (Aslı Türkoğlu)",
+   "file": "assignments/hw04-presentations/solution-asli-turkoglu.docx"
+  }
+ ]
+}

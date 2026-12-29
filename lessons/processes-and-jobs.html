@@ -1,0 +1,132 @@
+<header class="lesson-head">
+  <div class="lesson-head__meta">
+    <span class="chip chip--final">Final</span>
+    <span class="src"><a href="https://github.com/AkdenizOS/CSE-341-Fundamentals-of-System-Administration/blob/main/resources/books/rh124-9.0-chapter-08-processes.pdf" target="_blank" rel="noopener noreferrer">RH124 Ch 8 · Processes (PDF) ↗</a></span>
+  </div>
+  <h1>Süreçler, durumlar, job control ve sinyaller</h1>
+  <p class="lead">Parent–child süreci, zombie (Z) ve dead (X) durumları, ps/top ile izleme, load average yorumlama, Bash job control ve kill sinyalleri.</p>
+</header>
+
+<article class="lesson">
+<section class="lsec" id="process-states" data-min="7">
+<h2>Süreçler, parent–child ilişkisi ve durumlar</h2>
+<p><strong>Process (süreç)</strong>, belleğe yüklenip çalıştırılmakta olan bir program örneğidir. Her sürecin benzersiz bir <strong>PID</strong> (Process ID) ve kendisini oluşturan ebeveynin <strong>PPID</strong> (Parent PID) numarası vardır. Sistem açılışındaki ilk süreç (<code>PID 1</code>) <code>systemd</code>’dir.</p>
+<p>Bir süreç yeni bir program başlatırken iki aşama izler: önce kendisini kopyalar (<code>fork()</code> — çocuk süreç oluşur), ardından çocuk kendi bellek alanına yeni programı yükler (<code>exec()</code>). Ön planda bir çocuk çalışırken <strong>ebeveyn süreç bekler (sleep/wait)</strong>. Çocuk işini bitirip çıktığında (<code>exit()</code>) kaynaklarının çoğunu serbest bırakır ama çıkış kodunu ebeveynine iletmek için süreç tablosunda bir kayıt bırakır — bu aşamadaki çocuk sürece <strong>zombie process (<code>Z</code>)</strong> denir. Ebeveyn uyandığında yaptığı ilk iş çocuğun çıkış durumunu okuyup bu kaydı temizlemektir (<em>reaping</em>).</p>
+
+<div class="table-wrap"><table><thead><tr><th>Kod</th><th>Durum (RH124 Ch 8)</th><th>Anlamı</th></tr></thead><tbody>
+  <tr><td><code>R</code></td><td>Running / Runnable</td><td>CPU üzerinde çalışıyor veya çalışma kuyruğunda bekliyor</td></tr>
+  <tr><td><code>S</code></td><td>Interruptible Sleep</td><td>Bir olay/I/O bekliyor; sinyallerle uyandırılabilir</td></tr>
+  <tr><td><code>D</code></td><td>Uninterruptible Sleep</td><td>Donanım/disk I/O bekliyor; sinyallerle kesilemez</td></tr>
+  <tr><td><code>T</code></td><td>Stopped / Traced</td><td><code>SIGSTOP</code> / <code>Ctrl+Z</code> ile durdurulmuş veya hata ayıklamada</td></tr>
+  <tr><td><code>Z</code></td><td>Zombie (Defunct)</td><td>Tamamlandı ama ebeveyni henüz çıkış kodunu temizlemedi</td></tr>
+  <tr><td><code>X</code></td><td>Dead</td><td>Tamamen sonlandırılıp silinmiş — <strong><code>ps</code>/<code>top</code> çıktısında asla görülmez!</strong></td></tr>
+</tbody></table></div>
+
+<div class="box box--trap"><span class="box__label">Sınav sorusu · 2019 Vize Q5.e</span><p><strong>Hangi süreç durumu süreç listeleme araçlarında görünmez ve neden?</strong> <strong>Dead (<code>X</code>)</strong> durumu görünmez; çünkü bir süreç <code>X</code> durumuna girdiği anda tüm kaynakları ve süreç tablosu girdisi kernel tarafından derhâl temizlenir, yani listelenecek bir süreç artık mevcut değildir.</p></div>
+
+<div id="proc-stepper"></div>
+
+<div class="quiz" id="proc-zombie-q">
+  <p class="quiz__q">Bir çocuk süreç çalışmasını bitirip <code>exit()</code> yaptı ama ebeveyn süreci henüz çıkış durumunu okumadı. Bu çocuk süreç hangi durumdadır?</p>
+  <button class="quiz__opt" data-correct><code>Z</code> (Zombie / Defunct)<span class="why">Çocuk tamamlanmış ancak ebeveyn henüz <code>wait()</code> ile kaydını temizlememiştir.</span></button>
+  <button class="quiz__opt"><code>X</code> (Dead)<span class="why"><code>X</code> durumunda süreç tablosundan da silinmiştir; <code>ps</code>’te görülmez.</span></button>
+  <button class="quiz__opt"><code>T</code> (Stopped)<span class="why"><code>T</code>, <code>Ctrl+Z</code> veya <code>SIGSTOP</code> ile geçici durdurulmuş canlı süreçtir.</span></button>
+</div>
+</section>
+
+<section class="lsec" id="monitoring-load" data-min="6">
+<h2>Süreç izleme (<code>ps</code>, <code>top</code>) ve Load Average</h2>
+<ul>
+  <li><code>ps</code>: O anki terminaldeki süreçleri gösterir. <code>ps aux</code> (BSD tarzı: tüm kullanıcılar, CPU/MEM%, STAT) ve <code>ps -ef</code> (UNIX tarzı: UID, PID, PPID) en yaygın biçimlerdir.</li>
+  <li><code>pgrep -l sshd</code>: İsim/desen eşleşmesine göre PID’leri listeler.</li>
+  <li><code>top</code>: Canlı süreç monitörü (<code>P</code> CPU’ya göre sırala, <code>M</code> belleğe göre sırala, <code>k</code> sinyal gönder, <code>q</code> çık).</li>
+  <li><code>uptime</code> / <code>lscpu</code>: Sistemin çalışma süresini ve <strong>load average</strong> değerlerini gösterir.</li>
+</ul>
+
+<div class="box box--intuition"><span class="box__label">Sezgi · Load Average nasıl yorumlanır?</span><p><code>load average: 1.80, 1.20, 0.90</code> sırasıyla <strong>son 1, 5 ve 15 dakikadaki</strong> çalıştırılabilir (<code>R</code>) veya kesintisiz disk I/O bekleyen (<code>D</code>) ortalama süreç sayısıdır. Tek başına bir sayı yetmez; mantıksal CPU çekirdek sayısına ($N$) bölünerek değerlendirilir: $\text{Load} / N \approx 1.0$ tam kapasite, $\text{Load} / N &gt; 1.0$ CPU/I/O kuyruğu (darboğaz) var demektir.</p></div>
+
+<div class="quiz" id="proc-load-q">
+  <p class="quiz__q">2 çekirdekli bir makinede <code>load average: 2.00, 1.95, 1.90</code> ve 8 çekirdekli bir makinede <code>load average: 2.00, 1.95, 1.90</code> görüyorsun. Hangisi daha yüksek yük altındadır?</p>
+  <button class="quiz__opt" data-correct>2 çekirdekli makine (%100 tam kapasiteye yakın; 8 çekirdekli ise yalnızca %25 dolu).<span class="why">Normalize yük: $2.0 / 2 = 1.00$ vs $2.0 / 8 = 0.25$.</span></button>
+  <button class="quiz__opt">İkisi de aynı oranda yüklüdür.<span class="why">Load average mutlak süreç sayısıdır, çekirdek sayısına bölünmeden yüzdelik karşılaştırılamaz.</span></button>
+  <button class="quiz__opt">8 çekirdekli makine daha yüklüdür.<span class="why">8 çekirdekli makinede 6 çekirdek hâlâ boştadır.</span></button>
+</div>
+</section>
+
+<section class="lsec" id="jobs-signals" data-min="6">
+<h2>Bash job control ve sinyaller (<code>kill</code>)</h2>
+<p>Aynı terminal oturumundan başlatılan birden fazla süreci <strong>job control</strong> ile yönetebilirsin:</p>
+<div class="table-wrap"><table><thead><tr><th>Komut / Tuş</th><th>İşlevi</th></tr></thead><tbody>
+  <tr><td><code>sleep 300 &amp;</code></td><td>Komutu doğrudan arka planda (background) başlatır</td></tr>
+  <tr><td><code>Ctrl+Z</code></td><td>Ön plandaki (foreground) işi duraklatır (<code>SIGTSTP</code> → durum <code>T</code>)</td></tr>
+  <tr><td><code>jobs</code></td><td>Bu kabuktaki arka plan/durdurulmuş işleri <code>[1]</code>, <code>[2]</code> numaralarıyla listeler</td></tr>
+  <tr><td><code>bg %1</code> / <code>fg %1</code></td><td>1 numaralı işi arka planda devam ettirir / ön plana alır</td></tr>
+  <tr><td><code>Ctrl+C</code></td><td>Ön plandaki işe <code>SIGINT (2)</code> göndererek keser</td></tr>
+</tbody></table></div>
+
+<p><strong>Sinyaller (Signals)</strong> süreçlere çekirdek üzerinden gönderilen yazılım kesmeleridir (<code>kill -&lt;sinyal&gt; &lt;PID&gt;</code> veya <code>pkill</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>No</th><th>Sinyal</th><th>Etkisi</th></tr></thead><tbody>
+  <tr><td><code>1</code></td><td><code>SIGHUP</code></td><td>Hangup; birçok daemon yapılandırma dosyasını yeniden okur</td></tr>
+  <tr><td><code>2</code></td><td><code>SIGINT</code></td><td>Klavye kesmesi (<code>Ctrl+C</code>)</td></tr>
+  <tr><td><code>9</code></td><td><code>SIGKILL</code></td><td><strong>Zorla sonlandır!</strong> Yakalanamaz veya yok sayılamaz (son çare)</td></tr>
+  <tr><td><code>15</code></td><td><code>SIGTERM</code></td><td><strong>Varsayılan <code>kill</code> sinyali.</strong> Süreçten temiz kapanmasını ister (dosyaları kaydedip çıkabilir)</td></tr>
+  <tr><td><code>18</code> / <code>19</code></td><td><code>SIGCONT</code> / <code>SIGSTOP</code></td><td>Durdurulmuş süreci devam ettir / zorla duraklat</td></tr>
+</tbody></table></div>
+
+<div class="box box--rule"><span class="box__label">Kural · Önce 15, sonra 9</span><p>Bir süreci kapatırken önce daima <code>kill &lt;PID&gt;</code> (varsayılan <code>SIGTERM 15</code>) gönder; böylece açık dosyalar ve veritabanı bağlantıları güvenle kapanır. Yalnızca yanıt vermeyen/kilitlenmiş süreçlerde <code>kill -9 &lt;PID&gt;</code> (<code>SIGKILL</code>) kullan.</p></div>
+
+<div class="quiz" id="proc-sig-q">
+  <p class="quiz__q">Bir daemon süreci kapatmak için <code>kill 4120</code> (sinyal numarası belirtmeden) çalıştırdığında hangi sinyal gönderilir?</p>
+  <button class="quiz__opt" data-correct><code>SIGTERM (15)</code> — süreçten temiz şekilde kapanmasını ister.<span class="why"><code>kill</code> komutunun varsayılan sinyali 15 (<code>SIGTERM</code>)’dir.</span></button>
+  <button class="quiz__opt"><code>SIGKILL (9)</code> — anında zorla öldürür.<span class="why"><code>SIGKILL</code> için açıkça <code>-9</code> veya <code>-KILL</code> verilmesi gerekir.</span></button>
+  <button class="quiz__opt"><code>SIGHUP (1)</code> — yeniden yükler.<span class="why"><code>SIGHUP</code> için <code>-1</code> veya <code>-HUP</code> belirtilmelidir.</span></button>
+</div>
+<div data-exam-ref="2019-vize-q5"></div>
+</section>
+</article>
+
+<script>
+(function () {
+  if (!window.Lab) return;
+  const host = document.getElementById("proc-stepper");
+  if (!host) return;
+  const frames = [
+    {
+      parent: { state: "R (Running)", note: "bash (PID 1020) kullanıcıdan komut aldı" },
+      child: { state: "—", note: "Henüz oluşturulmadı" },
+      cmd: "$ ./hesapla",
+      caption: "<strong>1. Başlangıç:</strong> Kabuk (<code>bash</code>, PID 1020) çalışıyor (<code>R</code>)."
+    },
+    {
+      parent: { state: "S (Sleeping)", note: "wait() ile çocuğun bitmesini bekliyor" },
+      child: { state: "R (Running)", note: "hesapla (PID 1455, PPID 1020) fork+exec ile çalışıyor" },
+      cmd: "fork() -> exec('./hesapla')",
+      caption: "<strong>2. Çocuk çalışırken:</strong> Ebeveyn <code>S</code> (sleeping) durumuna geçer; çocuk CPU’da çalışır (<code>R</code>)."
+    },
+    {
+      parent: { state: "S (Sleeping)", note: "Henüz uyanıp wait() dönüşünü işlemedi" },
+      child: { state: "Z (Zombie)", note: "exit(0) yaptı; çıkış kodu süreç tablosunda bekliyor!" },
+      cmd: "child calls exit(0)",
+      caption: "<strong>3. Zombie aşaması:</strong> Çocuk bitti ama kendi kaydını silemez; ebeveyn temizleyene kadar <strong>Zombie (<code>Z</code>)</strong> olur."
+    },
+    {
+      parent: { state: "R (Running)", note: "Uyandı → İLK İŞ: çocuğun çıkış kodunu okuyup temizler (reap)" },
+      child: { state: "X (Dead — silindi)", note: "Süreç tablosundan tamamen kaldırıldı; ps/top’ta görünmez!" },
+      cmd: "parent reaps PID 1455 -> prompt returns",
+      caption: "<strong>4. Reaping &amp; Dead (<code>X</code>):</strong> Ebeveyn uyandığında ilk iş çocuğu temizler. Çocuk <code>X</code> (Dead) olup anında yok edildiği için <code>ps</code> çıktısında görülmez."
+    }
+  ];
+  Lab.stepper(host, {
+    title: "Parent–Child, Zombie (Z) ve Dead (X) Yaşam Döngüsü",
+    frames,
+    interval: 2100,
+    render(f, i, stage) {
+      const card = (role, p, accent) =>
+        `<div style="flex:1;min-width:220px;padding:12px;border:2px solid var(--${accent});border-radius:10px;background:var(--paper)"><div style="font-size:.8rem;color:var(--fg-subtle);font-weight:700">${role}</div><div style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1.05rem;margin:4px 0;color:var(--fg-brand)">${p.state}</div><div style="font-size:.88rem;color:var(--fg-muted)">${p.note}</div></div>`;
+      stage.innerHTML =
+        `<div class="codeview"><div class="on">${f.cmd}</div></div>` +
+        `<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:10px">${card("PARENT (PID 1020)", f.parent, "blue-600")}${card("CHILD (PID 1455)", f.child, i === 2 ? "warn" : i === 3 ? "bad" : "ok")}</div>`;
+    }
+  });
+})();
+</script>

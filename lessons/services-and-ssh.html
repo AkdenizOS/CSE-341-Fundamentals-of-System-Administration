@@ -1,0 +1,153 @@
+<header class="lesson-head">
+  <div class="lesson-head__meta">
+    <span class="chip chip--final">Final</span>
+    <span class="src"><a href="https://github.com/AkdenizOS/CSE-341-Fundamentals-of-System-Administration/blob/main/resources/slides/final-review-2024.pptx" target="_blank" rel="noopener noreferrer">Final Review 2024 (PPTX) ↗</a> · <a href="https://github.com/AkdenizOS/CSE-341-Fundamentals-of-System-Administration/blob/main/assignments/hw03-services-ssh-networking/solution-asli-turkoglu.pdf" target="_blank" rel="noopener noreferrer">HW3 (PDF) ↗</a></span>
+  </div>
+  <h1>systemd servisleri, SSH ve sistem logları</h1>
+  <p class="lead">systemctl ile active/enabled 2×2 matrisi, restart vs reload, OpenSSH anahtar tabanlı parolasız giriş, PermitRootLogin güvenliği ve journalctl/rsyslog.</p>
+</header>
+
+<article class="lesson">
+<section class="lsec" id="systemd-matrix" data-min="8">
+<h2><code>systemd</code> ve Active × Enabled 2×2 matrisi</h2>
+<p><strong><code>systemd</code></strong> (PID 1), RHEL 9’da sistem açılışını ve arka plan servislerini (<strong>daemon</strong>’ları) yöneten sistem yöneticisidir. Yönetilen her kaynağa <strong>unit</strong> denir (<code>.service</code>, <code>.socket</code>, <code>.target</code>). Servis durumu <code>systemctl status sshd.service</code> ile sorgulanır.</p>
+
+<div class="box box--rule"><span class="box__label">Altın kural · Active ve Enabled tamamen bağımsızdır!</span>
+<ul>
+  <li><strong>Active / Inactive:</strong> Servisin <em>şu an</em> çalışıp çalışmadığı (<code>start</code> / <code>stop</code> değiştirir).</li>
+  <li><strong>Enabled / Disabled:</strong> Sistemin <em>bir sonraki açılışında (boot)</em> otomatik başlayıp başlamayacağı (<code>enable</code> / <code>disable</code> değiştirir).</li>
+  <li><code>systemctl enable sshd</code> servisi anında başlatmaz (ikisini birlikte yapmak için <code>enable --now</code> gerekir); <code>systemctl stop sshd</code> de servisi <code>disabled</code> yapmaz!</li>
+</ul>
+</div>
+
+<div id="systemd-stepper"></div>
+
+<div class="table-wrap"><table><thead><tr><th>Komut</th><th>Etkisi</th><th>PID değişir mi?</th></tr></thead><tbody>
+  <tr><td><code>systemctl start / stop sshd</code></td><td>Şu an başlat / durdur</td><td>Yeni PID / sonlanır</td></tr>
+  <tr><td><code>systemctl restart sshd</code></td><td>Durdur ve yeniden başlat</td><td><strong>Evet</strong> (yeni PID)</td></tr>
+  <tr><td><code>systemctl reload sshd</code></td><td>Durdurmadan yapılandırmayı yeniden oku</td><td><strong>Hayır</strong> (aynı PID)</td></tr>
+  <tr><td><code>systemctl reload-or-restart sshd</code></td><td>Destekliyorsa <code>reload</code>, değilse <code>restart</code></td><td>Duruma göre</td></tr>
+  <tr><td><code>systemctl enable / disable sshd</code></td><td>Açılışta otomatik başlatmayı aç / kapat</td><td>Çalışan süreci etkilemez</td></tr>
+  <tr><td><code>systemctl mask sshd</code></td><td>Servisin elle veya bağımlılıkla dahi başlamasını engeller (<code>/dev/null</code> linki)</td><td>—</td></tr>
+</tbody></table></div>
+
+<div class="quiz" id="svc-state-q">
+  <p class="quiz__q"><code>systemctl status sshd.service</code> çıktısında <code>Loaded: ... enabled</code> ve <code>Active: inactive (dead)</code> yazıyor. Aşağıdaki açıklamalardan hangisi bu duruma yol açmış <strong>olamaz</strong>?</p>
+  <button class="quiz__opt" data-correct>Sistem açılışta <code>disabled</code> idi ve açıldıktan sonra yalnızca <code>systemctl start sshd</code> çalıştırıldı.<span class="why">Bu senaryoda servis <code>disabled</code> + <code>active (running)</code> olurdu; <code>enabled</code> + <code>inactive</code> değil!</span></button>
+  <button class="quiz__opt">Servis açılışta otomatik başladı (<code>enabled</code>), sonra yönetici <code>systemctl stop sshd</code> ile durdurdu.<span class="why">Bu, <code>enabled + inactive</code> durumunun klasik 1. senaryosudur.</span></button>
+  <button class="quiz__opt">Servis açılışta <code>disabled</code> olduğu için başlamadı, sonra yönetici <code>systemctl enable sshd</code> (<code>--now</code> olmadan) çalıştırdı.<span class="why">Bu da <code>enabled + inactive</code> durumunun klasik 2. senaryosudur.</span></button>
+</div>
+<div data-exam-ref="2019-final-s5"></div>
+</section>
+
+<section class="lsec" id="ssh-keys" data-min="8">
+<h2>OpenSSH: Parolasız erişim ve güvenlik sıkılaştırması</h2>
+<p><strong>Secure Shell (<code>ssh</code>)</strong>, ağ üzerinden uzak sunuculara şifreli terminal oturumu açar (varsayılan TCP port 22). İlk bağlantıda uzak sunucunun kimlik parmak izi istemcinin <code>~/.ssh/known_hosts</code> dosyasına kaydedilir (MITM koruması).</p>
+
+<div class="box box--intuition"><span class="box__label">Sezgi · Asimetrik anahtar çifti (Public &amp; Private Key)</span><p>Parolasız (key-based) kimlik doğrulama <strong>asimetrik kriptografi</strong> kullanır: <strong>Özel anahtar (private key)</strong> yalnızca senin bilgisayarında (<code>~/.ssh/id_ed25519</code> veya <code>id_rsa</code>, izin <code>600</code>) gizli kalır ve asla paylaşılmaz. <strong>Genel anahtar (public key, <code>.pub</code>)</strong> ise uzak sunucudaki <code>~/.ssh/authorized_keys</code> dosyasına konur — tıpkı bir asma kilidi uzak kapıya takıp anahtarını cebinde tutmak gibi.</p></div>
+
+<pre><code># 1. İstemcide anahtar çifti üret
+ssh-keygen                  # (veya ssh-keygen -t ed25519)
+
+# 2. Genel anahtarı uzak sunucuya kopyala
+ssh-copy-id user@remserver  # ~/.ssh/authorized_keys içine ekler
+
+# 3. Parola girmeden bağlan
+ssh user@remserver</code></pre>
+
+<p><strong>SSH Sunucu Sıkılaştırması (<code>/etc/ssh/sshd_config</code>):</strong></p>
+<ul>
+  <li><code>PermitRootLogin no</code>: Uzaktan doğrudan <code>root</code> girişini kapatır.</li>
+  <li><code>PasswordAuthentication no</code>: Yalnızca anahtar tabanlı girişe izin verir (kaba kuvvet saldırılarını keser).</li>
+  <li>Değişiklikten sonra daima <code>sudo systemctl reload sshd</code> çalıştır!</li>
+</ul>
+
+<div class="box box--trap"><span class="box__label">Sınav sorusu · 2019 Final S6.4–6</span><p><code>PermitRootLogin no</code> ayarlı sunucuya <code>ssh root@remserver</code> ile doğru şifreyi girerek bağlanmaya çalışırsan sunucu “root girişi kapalı” demez; <strong>tekrar tekrar yanlış parola / Permission denied</strong> hatası verir! Nedeni: saldırgana o hesabın varlığı, şifrenin doğruluğu veya sunucu politikası hakkında ipucu vermemektir. Meşru yönetici ise önce normal kullanıcıyla <code>ssh user@remserver</code> bağlanır, ardından sunucu içinde <code>su -</code> veya <code>sudo -i</code> ile <code>root</code> olur.</p></div>
+
+<div class="quiz" id="ssh-sec-q">
+  <p class="quiz__q">Uzak sunucuda <code>PermitRootLogin no</code> aktifken <code>root</code> yetkisi gerektiren bir bakım yapman gerekiyor. Doğru ve güvenli yol hangisidir?</p>
+  <button class="quiz__opt" data-correct>Kayıtlı normal bir kullanıcı ile <code>ssh user@remserver</code> bağlanıp ardından sunucu içinde <code>sudo</code> veya <code>su -</code> ile yetki yükseltmek.<span class="why">Böylece hem kimin giriş yaptığı loglanır hem doğrudan root saldırı yüzeyi kapalı kalır.</span></button>
+  <button class="quiz__opt">Önce <code>ssh root@remserver</code> deneyip 3. denemede bypass etmek.<span class="why"><code>PermitRootLogin no</code> tüm doğrudan root girişlerini reddeder.</span></button>
+  <button class="quiz__opt">İstemcinin özel anahtarını (<code>id_rsa</code>) uzak sunucudaki <code>/root/.ssh/authorized_keys</code> dosyasına kopyalamak.<span class="why">Özel anahtar asla kopyalanmaz ve <code>PermitRootLogin no</code> anahtarlı root girişini de kapatır.</span></button>
+</div>
+<div data-exam-ref="2019-final-s6"></div>
+</section>
+
+<section class="lsec" id="system-logs" data-min="5">
+<h2>Sistem logları: <code>systemd-journald</code> ve <code>rsyslog</code></h2>
+<p>RHEL 9’da olay kayıtları iki bileşenle yönetilir: <strong><code>systemd-journald</code></strong> tüm çekirdek/servis mesajlarını yapısal ikili günlükte (varsayılan <code>/run/log/journal</code>; kalıcı için <code>/var/log/journal</code>) toplar ve <code>rsyslog</code>’a iletir; <strong><code>rsyslog</code></strong> ise bunları <code>/var/log/</code> altındaki düz metin dosyalara yazar:</p>
+<div class="table-wrap"><table><thead><tr><th>Log dosyası / Komut</th><th>İçeriği</th></tr></thead><tbody>
+  <tr><td><code>/var/log/messages</code></td><td>Genel sistem mesajları (kimlik doğrulama ve e-posta hariç)</td></tr>
+  <tr><td><code>/var/log/secure</code></td><td>Güvenlik ve kimlik doğrulama olayları (<code>ssh</code>, <code>su</code>, <code>sudo</code>)</td></tr>
+  <tr><td><code>/var/log/boot.log</code></td><td>Sistem açılış mesajları</td></tr>
+  <tr><td><code>journalctl -u sshd -p err</code></td><td><code>sshd</code> biriminin yalnızca <code>err</code> ve üstü öncelikli günlükleri</td></tr>
+  <tr><td><code>journalctl --since "10 minutes ago"</code></td><td>Belirli zaman aralığındaki günlükler</td></tr>
+  <tr><td><code>timedatectl</code></td><td>Saat dilimi ve NTP (<code>chronyd</code>) eşitlemesi — log zaman damgalarının doğruluğu için kritik</td></tr>
+</tbody></table></div>
+<p><code>logrotate</code> servisi log dosyalarının diski doldurmasını önlemek için eski kayıtları düzenli olarak döndürür, sıkıştırır ve siler.</p>
+
+<div class="quiz" id="log-file-q">
+  <p class="quiz__q">Bir sunucuda başarısız <code>ssh</code> ve <code>sudo</code> giriş denemelerini incelemek için hangi düz metin log dosyasına bakarsın?</p>
+  <button class="quiz__opt" data-correct><code>/var/log/secure</code><span class="why">Kimlik doğrulama, SSH ve sudo olayları RHEL’de <code>/var/log/secure</code> içine yazılır.</span></button>
+  <button class="quiz__opt"><code>/var/log/boot.log</code><span class="why"><code>boot.log</code> yalnızca sistem açılış mesajlarını tutar.</span></button>
+  <button class="quiz__opt"><code>/etc/shadow</code><span class="why"><code>/etc/shadow</code> parola hash dosyasıdır, olay günlüğü değildir.</span></button>
+</div>
+</section>
+</article>
+
+<script>
+(function () {
+  if (!window.Lab) return;
+  const host = document.getElementById("systemd-stepper");
+  if (!host) return;
+  const states = [
+    {
+      active: false, enabled: false,
+      cmd: "# Başlangıç durumu: sshd kapalı ve açılışta başlamıyor",
+      caption: "<strong>1. inactive + disabled:</strong> Servis şu an çalışmıyor ve sistem yeniden başlasa da otomatik başlamayacak."
+    },
+    {
+      active: false, enabled: true,
+      cmd: "$ sudo systemctl enable sshd.service",
+      caption: "<strong>2. inactive + enabled (2019 Final S5!):</strong> <code>enable</code> yalnızca açılış sembolik bağını kurar; servisi şu an BAŞLATMAZ!"
+    },
+    {
+      active: true, enabled: true,
+      cmd: "$ sudo systemctl start sshd.service",
+      caption: "<strong>3. active (running) + enabled:</strong> Servis artık hem çalışıyor hem de yeniden başlatmada otomatik açılacak."
+    },
+    {
+      active: true, enabled: false,
+      cmd: "$ sudo systemctl disable sshd.service",
+      caption: "<strong>4. active (running) + disabled:</strong> <code>disable</code> çalışan süreci DURDURMAZ; yalnızca bir sonraki açılışta başlamamasını sağlar."
+    },
+    {
+      active: false, enabled: true,
+      cmd: "# Yeniden enable + stop sonrası -> inactive + enabled",
+      caption: "<strong>5. İkinci yol (stop):</strong> Açılışta çalışan (<code>enabled</code>) bir servis <code>systemctl stop sshd</code> ile durdurulursa yine <strong>inactive + enabled</strong> olur!"
+    }
+  ];
+  Lab.stepper(host, {
+    title: "systemd Active × Enabled 2×2 Durum Makinesi",
+    frames: states,
+    interval: 2100,
+    render(f, i, stage) {
+      const cells = [
+        { a: false, e: false, label: "inactive + disabled", desc: "Çalışmıyor · Boot’ta kapalı" },
+        { a: true,  e: false, label: "active + disabled",   desc: "Çalışıyor · Boot’ta kapalı" },
+        { a: false, e: true,  label: "inactive + enabled",  desc: "Çalışmıyor · Boot’ta açık (Final S5!)" },
+        { a: true,  e: true,  label: "active + enabled",    desc: "Çalışıyor · Boot’ta açık" }
+      ];
+      const grid = cells.map((c) => {
+        const on = c.a === f.active && c.e === f.enabled;
+        const bg = on ? (c.a ? "var(--ok-bg)" : "var(--warn-bg)") : "var(--paper)";
+        const bd = on ? (c.a ? "var(--ok)" : "var(--warn)") : "var(--border)";
+        return `<div style="padding:10px 12px;border:2px solid ${bd};border-radius:10px;background:${bg};opacity:${on ? 1 : .55}"><div style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.88rem">${c.label}</div><div style="font-size:.82rem;color:var(--fg-muted);margin-top:3px">${c.desc}</div></div>`;
+      }).join("");
+      stage.innerHTML =
+        `<div class="codeview"><div class="on">${f.cmd}</div></div>` +
+        `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px">${grid}</div>`;
+    }
+  });
+})();
+</script>

@@ -1,0 +1,171 @@
+<header class="lesson-head">
+  <div class="lesson-head__meta">
+    <span class="chip chip--vize">Vize</span>
+    <span class="src"><a href="https://github.com/AkdenizOS/CSE-341-Fundamentals-of-System-Administration/blob/main/resources/books/rh124-9.0-chapters-01-07.pdf" target="_blank" rel="noopener noreferrer">RH124 Ch 1–3 (PDF) ↗</a> · <a href="https://github.com/AkdenizOS/CSE-341-Fundamentals-of-System-Administration/blob/main/resources/slides/lecture-01-introduction.pptx" target="_blank" rel="noopener noreferrer">Lecture 01 (PPTX) ↗</a></span>
+  </div>
+  <h1>Komut satırı, dosya sistemi ve link’ler</h1>
+  <p class="lead">Linux açık kaynak felsefesi, kabuk ve terminal, mutlak/göreli yollar, brace expansion, globbing ve hard/soft link yaşam döngüsü.</p>
+</header>
+
+<article class="lesson">
+<section class="lsec" id="linux-shell" data-min="4">
+<h2>Linux, açık kaynak, kabuk ve terminal</h2>
+<p><strong>Linux</strong> (çekirdek) ve etrafındaki GNU/açık kaynak araçlar modern sunucu, bulut ve konteyner altyapısının temelidir. <strong>Açık kaynak (open-source)</strong>, kaynak kodunu herkesin kullanabildiği, inceleyebildiği, değiştirebildiği ve paylaşabildiği yazılım modelidir.</p>
+<ul>
+  <li><strong>Terminal:</strong> Kullanıcının sisteme metin tabanlı girdi verip çıktı okuduğu arayüz (fiziksel konsol veya terminal öykünücü).</li>
+  <li><strong>Shell (kabuk):</strong> Terminalden girilen komutları yorumlayıp çekirdeğe ileten program (RHEL 9’da varsayılan: <code>bash</code>).</li>
+  <li><strong>Prompt (komut istemi):</strong> <code>[jledet@workstation ~]$</code> → kullanıcı adı <code>jledet</code>, makine adı <code>workstation</code>, mevcut dizin <code>~</code> (ev dizini), <code>$</code> normal kullanıcı (<code>#</code> ise <code>root</code>).</li>
+</ul>
+<div class="box box--intuition"><span class="box__label">Sezgi · root’un iki anlamı</span><p>Sınavda <code>root</code> sorulduğunda <strong>birincil anlamı süper kullanıcı (superuser, UID 0)</strong>’dır; sistemdeki her işlemi yapabilir, bu yüzden güvenlik için doğrudan giriş yapılmamalıdır. İkincil anlamı dosya sistemi ağacının en üst dizini <code>/</code>’dir.</p></div>
+<p>Komut sözdizimi üç parçadan oluşur: <code>komut [seçenekler] [argümanlar]</code>. Örneğin <code>ls -la /etc</code> komutunda <code>-la</code> kısa seçeneklerin birleşimi, <code>/etc</code> ise argümandır.</p>
+</section>
+
+<section class="lsec" id="paths-fhs" data-min="5">
+<h2>Dosya sistemi hiyerarşisi ve yollar</h2>
+<p>Linux’ta sürücü harfi (<code>C:\</code>) yoktur; tüm aygıtlar ve dizinler tek bir kök dizin (<code>/</code>) altında ters ağaç olarak bağlanır (Filesystem Hierarchy Standard — FHS).</p>
+<div class="table-wrap"><table><thead><tr><th>Dizin</th><th>Amacı</th></tr></thead><tbody>
+  <tr><td><code>/etc</code></td><td>Sistem yapılandırma dosyaları (<code>passwd</code>, <code>shadow</code>, <code>ssh/sshd_config</code>)</td></tr>
+  <tr><td><code>/home</code></td><td>Normal kullanıcıların ev dizinleri (<code>/home/jledet</code>); <code>root</code>’un evi <code>/root</code>’tur</td></tr>
+  <tr><td><code>/var</code></td><td>Değişken veriler: sistem logları (<code>/var/log</code>), veritabanları, kuyruklar</td></tr>
+  <tr><td><code>/usr</code></td><td>Kurulu yazılımlar, kütüphaneler, dokümantasyon ve <code>systemd</code> birim dosyaları</td></tr>
+  <tr><td><code>/dev</code></td><td>Aygıt dosyaları (diskler <code>/dev/sda</code>, kara delik <code>/dev/null</code>)</td></tr>
+  <tr><td><code>/tmp</code></td><td>Geçici dosyalar (tüm kullanıcılar yazabilir, sticky bit korunur)</td></tr>
+</tbody></table></div>
+
+<div class="box box--rule"><span class="box__label">Kural · Absolute vs Relative Path</span>
+<ul>
+  <li><strong>Absolute path (mutlak yol):</strong> Her zaman <code>/</code> ile başlar (örn. <code>/home/jledet/Documents</code>). Hangi dizinde olursan ol aynı dosyayı gösterir. <code>pwd</code> her zaman mutlak yol basar.</li>
+  <li><strong>Relative path (göreli yol):</strong> <code>/</code> ile <em>başlamaz</em>; o anki çalışma dizinine göredir (örn. <code>Documents/file1.txt</code>, <code>../Exams</code>, <code>./script.sh</code>).</li>
+  <li><strong>Özel kısayollar:</strong> <code>.</code> mevcut dizin, <code>..</code> üst dizin, <code>~</code> ev dizini, <code>cd -</code> bir önceki çalışma dizini.</li>
+</ul>
+</div>
+
+<div class="table-wrap"><table><thead><tr><th>Komut</th><th>Görevi</th><th>Sınav notu</th></tr></thead><tbody>
+  <tr><td><code>pwd</code> / <code>cd</code></td><td>Mevcut dizini göster / dizin değiştir</td><td>Argümansız <code>cd</code> ev dizinine döner</td></tr>
+  <tr><td><code>mkdir -p a/b/c</code></td><td>Dizin oluştur</td><td><code>-p</code> eksik üst dizinleri de kurar</td></tr>
+  <tr><td><code>cp -r src dst</code></td><td>Kopyala</td><td>Dizin kopyalamak için <code>-r</code> şart</td></tr>
+  <tr><td><code>mv eski yeni</code></td><td>Taşı veya yeniden adlandır</td><td>Aynı dizinde yeniden adlandırma yapar</td></tr>
+  <tr><td><code>rmdir dir</code></td><td><strong>Yalnızca boş</strong> dizini sil</td><td>İçinde dosya varsa hata verir</td></tr>
+  <tr><td><code>rm -r dir</code></td><td>Dolu dizini özyinelemeli sil</td><td><code>-f</code> onay sormaz (dikkat!)</td></tr>
+</tbody></table></div>
+
+<div class="quiz" id="cli-path-q">
+  <p class="quiz__q">Çalışma dizinin <code>/home/jledet/Documents</code> iken <code>~/Exams/final.txt</code> ve <code>../Exams/final.txt</code> yolları hakkında hangisi doğrudur?</p>
+  <button class="quiz__opt" data-correct>İkisi de <code>/home/jledet/Exams/final.txt</code> dosyasını gösterir; <code>~</code> kabuk tarafından mutlak yola açılır, <code>../</code> göreli yoldur.<span class="why">Bash <code>~</code> sembolünü <code>/home/jledet</code> olarak genişletir; <code>..</code> ise bir üst dizine göreli çıkıştır.</span></button>
+  <button class="quiz__opt">İkisi de göreli yoldur çünkü ikisi de <code>/</code> ile başlamaz.<span class="why"><code>~</code> kabuk tarafından mutlak <code>$HOME</code> yoluna açılır; göreli değil ev dizini kısayoludur.</span></button>
+  <button class="quiz__opt"><code>../Exams/final.txt</code> <code>/Exams/final.txt</code> adresine gider.<span class="why"><code>..</code> yalnızca bir seviye yukarı (<code>/home/jledet</code>) çıkar, kök dizine değil.</span></button>
+</div>
+</section>
+
+<section class="lsec" id="expansion-globbing" data-min="5">
+<h2>Brace expansion ve globbing (kalıp eşleştirme)</h2>
+<p>Bash komutu çalıştırmadan önce satırdaki özel ifadeleri genişletir. Sınavlarda iki mekanizma sıkça sorulur:</p>
+<ul>
+  <li><strong>Brace expansion (<code>{...}</code>):</strong> Dosyaların diskte var olması gerekmez; düz metin kombinasyonu üretir. <code>{a,b}</code> liste, <code>{1..6}</code> sayı/harf aralığıdır. Kartezyen çarpım uygulanır: <code>{IronMan,Thor}{1..3}.mov</code> → $2 \times 3 = 6$ argüman.</li>
+  <li><strong>Pathname expansion / Globbing:</strong> Mevcut dosya adlarıyla eşleşir: <code>*</code> (0 veya daha fazla karakter, gizli <code>.</code> dosyaları hariç), <code>?</code> (tam 1 karakter), <code>[a-z]</code> (kümeden 1 karakter).</li>
+</ul>
+<div class="box box--trap"><span class="box__label">Tuzak · <code>rm -r *.*</code> neden her şeyi silmez?</span><p>Windows alışkanlığından gelen <code>*.*</code> kalıbı Linux’ta yalnızca adında <strong>en az bir nokta (<code>.</code>) bulunan</strong> öğelerle eşleşir! Uzantısız dosyalar (<code>Makefile</code>, <code>gamora</code>) ve klasörler (<code>Documents</code>) eşleşmez. Ayrıca üst dizinde yazma (<code>w</code>) iznin yoksa veya dosya gizliyse (<code>.bashrc</code>) yine silinmez. (2021 Vize Q3.14)</p></div>
+
+<div class="quiz" id="cli-brace-q">
+  <p class="quiz__q"><code>touch Agents_s{1..3}_e{1..4}.mov</code> kaç adet boş dosya oluşturur?</p>
+  <button class="quiz__opt" data-correct>12<span class="why">Brace expansion $3 \times 4 = 12$ farklı dosya adı üretir.</span></button>
+  <button class="quiz__opt">7<span class="why">Aralıklar toplanmaz, çarpılır (Kartezyen çarpım).</span></button>
+  <button class="quiz__opt">0, çünkü dosyalar henüz diskte yok.<span class="why">O kural globbing (<code>*</code>) içindir; brace expansion diskten bağımsız çalışır.</span></button>
+</div>
+<div data-exam-ref="2019-vize-q2"></div>
+</section>
+
+<section class="lsec" id="links" data-min="7">
+<h2>Hard link ve symbolic (soft) link</h2>
+<p>Linux dosya sisteminde her dosyanın verisi ve meta verileri (izin, sahip, boyut, link sayısı) bir <strong>inode</strong> yapısında tutulur. Dosya adı yalnızca bir dizin girdisinden o inode numarasına giden etikettir.</p>
+<div class="table-wrap"><table><thead><tr><th>Özellik</th><th>Hard link (<code>ln hedef yeni</code>)</th><th>Symbolic / Soft link (<code>ln -s hedef yeni</code>)</th></tr></thead><tbody>
+  <tr><td>Neye işaret eder?</td><td>Doğrudan aynı <strong>inode</strong>’a (veriye)</td><td>Orijinal dosyanın <strong>yol adına</strong> (kısayol)</td></tr>
+  <tr><td><code>ls -li</code> görünümü</td><td>Aynı inode no, link sayısı $+1$ artar (<code>2</code>)</td><td>Farklı inode no, tip <code>l</code>, <code>ad -&gt; hedef</code></td></tr>
+  <tr><td>Dizinler için?</td><td>Hayır (döngü riski)</td><td>Evet</td></tr>
+  <tr><td>Farklı dosya sistemleri?</td><td>Hayır (aynı bölüm/filesystem şart)</td><td>Evet</td></tr>
+  <tr><td>Orijinal <code>rm</code> ile silinirse?</td><td>Veri korunur (link sayısı $2 \to 1$); erişim sürer</td><td><strong>Dangling (kırık) link</strong> olur; erişim bozulur</td></tr>
+</tbody></table></div>
+
+<p>Aşağıdaki interaktif simülatörde 2019 Final S4 senaryosunu adım adım izle: <code>file1.txt</code> oluştur, hard link ve soft link ekle, ardından orijinali sil.</p>
+<div id="link-stepper"></div>
+
+<div class="box box--example"><span class="box__label">Doğrulama ipucu · HW1 Q19–20</span><p>Bir <code>ls -l</code> çıktısında hangi dosyanın ek hard link’i olduğunu anlamak için <strong>2. sütuna (link count)</strong> bak: normal dosya için <code>1</code> yerine <code>2</code> (veya daha fazla) yazıyorsa ek hard link vardır. Soft link arıyorsan satırın en başındaki dosya tipi karakterine bak: <code>l</code> ile başlıyorsa soft link’tir.</p></div>
+
+<div class="quiz" id="cli-link-q">
+  <p class="quiz__q">Bir dizinde <code>ls -l</code> çıktısı <code>-rw-r--r-- 2 jledet exam rapor.txt</code> gösteriyor. <code>rm rapor.txt</code> çalıştırıldıktan sonra diskteki veriye ne olur?</p>
+  <button class="quiz__opt" data-correct>Veri diskte kalır; link sayısı 2’den 1’e düşer ve diğer hard link üzerinden okunabilir.<span class="why">Bir dosyanın inode verisi yalnızca link sayısı 0’a düştüğünde (ve açık dosya tanımlayıcısı kalmadığında) serbest bırakılır.</span></button>
+  <button class="quiz__opt">Veri anında silinir ve diğer link kırılır.<span class="why">Bu davranış soft (symbolic) link içindir; link sayısı 2 olduğu için başka bir hard link vardır.</span></button>
+  <button class="quiz__opt"><code>rm</code> komutu ikinci bir link olduğu için silmeyi reddeder.<span class="why"><code>rm</code> yalnızca bu dizin girdisini kaldırır ve link sayacını 1 azaltır.</span></button>
+</div>
+<div data-exam-ref="2019-final-s4"></div>
+</section>
+</article>
+
+<script>
+(function () {
+  if (!window.Lab) return;
+  const host = document.getElementById("link-stepper");
+  if (!host) return;
+  const steps = [
+    {
+      cmd: 'echo "This is a test file" > /home/jledet/Documents/file1.txt',
+      entries: [
+        { path: "/home/jledet/Documents/file1.txt", kind: "hard", target: "inode #4021", state: "ok" }
+      ],
+      inode: { id: 4021, count: 1, alive: true, data: '"This is a test file"' },
+      ls: "-rw-rw-r-- 1 jledet exam 20 file1.txt",
+      caption: "<strong>Adım 1:</strong> <code>file1.txt</code> oluşturuldu. Inode <code>#4021</code> üzerinde link sayısı <strong>1</strong>."
+    },
+    {
+      cmd: "ln /home/jledet/Documents/file1.txt /home/josephl/Documents/user1file1.txt",
+      entries: [
+        { path: "/home/jledet/Documents/file1.txt", kind: "hard", target: "inode #4021", state: "ok" },
+        { path: "/home/josephl/Documents/user1file1.txt", kind: "hard", target: "inode #4021", state: "new" }
+      ],
+      inode: { id: 4021, count: 2, alive: true, data: '"This is a test file"' },
+      ls: "-rw-rw-r-- 2 jledet exam 20 file1.txt\n-rw-rw-r-- 2 jledet exam 20 user1file1.txt",
+      caption: "<strong>Adım 2:</strong> Hard link eklendi. İki yol da doğrudan <code>inode #4021</code>’e işaret ediyor; <code>ls -l</code> link sayısını <strong>2</strong> gösterir."
+    },
+    {
+      cmd: "ln -s /home/jledet/Documents/file1.txt /home/jledet/Desktop/user1file1.txt",
+      entries: [
+        { path: "/home/jledet/Documents/file1.txt", kind: "hard", target: "inode #4021", state: "ok" },
+        { path: "/home/josephl/Documents/user1file1.txt", kind: "hard", target: "inode #4021", state: "ok" },
+        { path: "/home/jledet/Desktop/user1file1.txt", kind: "soft", target: "→ /home/jledet/Documents/file1.txt", state: "new" }
+      ],
+      inode: { id: 4021, count: 2, alive: true, data: '"This is a test file"' },
+      ls: "lrwxrwxrwx 1 jledet jledet 32 user1file1.txt -> /home/jledet/Documents/file1.txt",
+      caption: "<strong>Adım 3:</strong> Soft link oluşturuldu. Kendi ayrı inode’una sahip, yalnızca yol metnini tutar; <code>inode #4021</code> link sayısı hâlâ <strong>2</strong>."
+    },
+    {
+      cmd: "rm /home/jledet/Documents/file1.txt",
+      entries: [
+        { path: "/home/jledet/Documents/file1.txt", kind: "deleted", target: "(silindi)", state: "dead" },
+        { path: "/home/josephl/Documents/user1file1.txt", kind: "hard", target: "inode #4021 (erişilebilir ✓)", state: "ok" },
+        { path: "/home/jledet/Desktop/user1file1.txt", kind: "soft", target: "→ yol yok (DANGLING ✗)", state: "bad" }
+      ],
+      inode: { id: 4021, count: 1, alive: true, data: '"This is a test file"' },
+      ls: "-rw-rw-r-- 1 jledet exam 20 /home/josephl/Documents/user1file1.txt  # OK\nlrwxrwxrwx 1 jledet jledet 32 /home/jledet/Desktop/user1file1.txt -> (broken)",
+      caption: "<strong>Adım 4:</strong> Orijinal ad silindi. <code>inode #4021</code> link sayısı <strong>1</strong> olduğu için veri yaşıyor (hard link çalışır); soft link ise <strong>kırık (dangling)</strong> oldu!"
+    }
+  ];
+  Lab.stepper(host, {
+    title: "Inode ve link yaşam döngüsü (2019 Final S4)",
+    frames: steps,
+    interval: 2000,
+    render(f, idx, stage) {
+      const rows = f.entries.map((e) => {
+        const bg = e.state === "new" ? "var(--blue-100)" : e.state === "bad" ? "var(--bad-bg)" : e.state === "dead" ? "var(--stone-100)" : "var(--ok-bg)";
+        const bd = e.state === "new" ? "var(--blue-600)" : e.state === "bad" ? "var(--bad)" : e.state === "dead" ? "var(--border)" : "var(--ok)";
+        const tag = e.kind === "soft" ? "SOFT" : e.kind === "deleted" ? "SİLİNDİ" : "HARD";
+        return `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:6px 10px;margin:5px 0;border-left:4px solid ${bd};background:${bg};border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:.84rem"><span><strong>[${tag}]</strong> ${e.path}</span><span>${e.target}</span></div>`;
+      }).join("");
+      stage.innerHTML =
+        `<div class="codeview"><div class="on">$ ${f.cmd}</div></div>` +
+        `<div style="margin:10px 0">${rows}</div>` +
+        `<div style="padding:8px 12px;border:1px solid var(--border-strong);border-radius:8px;background:var(--paper);font-family:'JetBrains Mono',monospace;font-size:.84rem"><strong>Inode #${f.inode.id}</strong> · link_count = <strong>${f.inode.count}</strong> · veri = ${f.inode.data}</div>` +
+        `<pre style="margin-top:8px"><code>${f.ls}</code></pre>`;
+    }
+  });
+})();
+</script>

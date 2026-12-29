@@ -1,0 +1,87 @@
+<header class="lesson-head">
+  <div class="lesson-head__meta">
+    <span class="chip chip--final">Final</span>
+    <span class="src"><a href="https://github.com/AkdenizOS/CSE-341-Fundamentals-of-System-Administration/blob/main/resources/slides/final-review-2023.pptx" target="_blank" rel="noopener noreferrer">Final Review 2023 (PPTX) ↗</a> · <a href="https://github.com/AkdenizOS/CSE-341-Fundamentals-of-System-Administration/blob/main/resources/slides/final-review-2024.pptx" target="_blank" rel="noopener noreferrer">Final Review 2024 (PPTX) ↗</a></span>
+  </div>
+  <h1>Arşivleme, yazılım paketleri ve dosya sistemleri</h1>
+  <p class="lead">tar ile arşivleme ve sıkıştırma, scp/rsync ile güvenli dosya aktarımı, dnf/rpm yazılım paketi yönetimi ve Linux dosya sistemlerini bağlama (mount/fstab).</p>
+</header>
+
+<article class="lesson">
+<section class="lsec" id="archiving-transfer" data-min="7">
+<h2><code>tar</code> arşivleme ve sistemler arası kopyalama</h2>
+<p><strong><code>tar</code></strong> (Tape ARchiver), birden fazla dosya ve dizini izin/sahiplik bilgileriyle birlikte tek bir arşiv dosyasında toplar; istenirse aynı komutla sıkıştırır.</p>
+<div class="table-wrap"><table><thead><tr><th>Seçenek</th><th>Görevi</th><th>Örnek</th></tr></thead><tbody>
+  <tr><td><code>-c</code> / <code>-x</code> / <code>-t</code></td><td>Oluştur (create) / Aç (extract) / İçeriği listele (list)</td><td><code>tar -tf arsiv.tar.gz</code></td></tr>
+  <tr><td><code>-f &lt;dosya&gt;</code></td><td>Arşiv dosya adı (her zaman en sonda veya adın hemen önünde)</td><td><code>tar -cf yedek.tar /etc</code></td></tr>
+  <tr><td><code>-z</code> / <code>-j</code> / <code>-J</code></td><td>Sıkıştırma: <code>gzip</code> (<code>.gz</code>) / <code>bzip2</code> (<code>.bz2</code>) / <code>xz</code> (<code>.xz</code>)</td><td><code>tar -czf etc.tar.gz /etc</code></td></tr>
+  <tr><td><code>-C &lt;dizin&gt;</code></td><td>Açılacak hedef dizini belirler</td><td><code>tar -xzf etc.tar.gz -C /tmp</code></td></tr>
+  <tr><td><code>-p</code></td><td>Açarken orijinal izinleri korur (root dışı varsayılan <code>umask</code> uygulanır)</td><td><code>tar -xpzf yedek.tar.gz</code></td></tr>
+</tbody></table></div>
+
+<p><strong>Ağ üzerinden güvenli dosya aktarımı (SSH tabanlı):</strong></p>
+<ul>
+  <li><code>scp -r /yerel/dizin user@remserver:/hedef/</code>: SSH üzerinden dosya/dizin kopyalar (Secure Copy).</li>
+  <li><code>sftp user@remserver</code>: Etkileşimli güvenli dosya aktarım oturumu (<code>get</code>, <code>put</code>, <code>ls</code>).</li>
+  <li><code>rsync -av /var/log/ user@remserver:/backup/logs/</code>: Yalnızca <strong>değişen blokları</strong> senkronize eder (<code>-a</code> arşiv modu: izin, zaman damgası, sembolik link ve özyinelemeyi korur; <code>-v</code> ayrıntılı çıktı).</li>
+</ul>
+
+<div class="box box--trap"><span class="box__label">Tuzak · <code>rsync</code> kaynak yolundaki son eğik çizgi (<code>/</code>)</span><p><code>rsync -av /src /dst</code> komutu <code>/dst/src</code> dizinini oluşturur; <code>rsync -av /src/ /dst</code> ise <code>src</code> dizininin <em>içeriğini</em> doğrudan <code>/dst</code> içine kopyalar.</p></div>
+
+<div class="quiz" id="pkg-tar-q">
+  <p class="quiz__q"><code>backup.tar.xz</code> dosyasını açmadan yalnızca içindeki dosya listesini görmek için hangi komut kullanılır?</p>
+  <button class="quiz__opt" data-correct><code>tar -tJf backup.tar.xz</code> (veya <code>tar -tf backup.tar.xz</code>)<span class="why"><code>-t</code> arşivin içeriğini açmadan listeler; <code>-J</code> xz sıkıştırmasını belirtir (modern <code>tar</code> sıkıştırmayı otomatik de algılar).</span></button>
+  <button class="quiz__opt"><code>tar -xJf backup.tar.xz</code><span class="why"><code>-x</code> dosyaları diske çıkarır (extract).</span></button>
+  <button class="quiz__opt"><code>tar -cJf backup.tar.xz</code><span class="why"><code>-c</code> yeni arşiv oluşturur ve mevcut dosyanın üzerine yazar!</span></button>
+</div>
+</section>
+
+<section class="lsec" id="packages-dnf-rpm" data-min="6">
+<h2>Yazılım paketleri: <code>dnf</code> ve <code>rpm</code></h2>
+<p>Red Hat Enterprise Linux’ta yazılımlar <strong>RPM</strong> paketleri (<code>ad-sürüm-yayın.mimari.rpm</code>) hâlinde dağıtılır. <strong><code>dnf</code></strong> (eski <code>yum</code>), yapılandırılmış depolardan (<code>/etc/yum.repos.d/*.repo</code>) paketleri ve tüm bağımlılıklarını otomatik çözer; <strong><code>rpm</code></strong> ise yerel paket veritabanını hızlı sorgular.</p>
+<div class="table-wrap"><table><thead><tr><th>Komut</th><th>Görevi</th></tr></thead><tbody>
+  <tr><td><code>dnf search &lt;kelime&gt;</code> / <code>dnf info &lt;paket&gt;</code></td><td>Depolarda paket ara / ayrıntılı bilgi gör</td></tr>
+  <tr><td><code>sudo dnf install &lt;paket&gt;</code></td><td>Paketi bağımlılıklarıyla birlikte kur</td></tr>
+  <tr><td><code>sudo dnf remove &lt;paket&gt;</code></td><td>Paketi ve yalnızca ona bağlı gereksiz paketleri kaldır</td></tr>
+  <tr><td><code>sudo dnf update</code></td><td>Kurulu paketleri güncelle (çekirdek paketleri yan yana kurulur)</td></tr>
+  <tr><td><code>dnf repolist</code> / <code>dnf history</code></td><td>Etkin depoları listele / geçmiş işlem kaydını gör (<code>history undo</code>)</td></tr>
+  <tr><td><code>rpm -qa</code> / <code>rpm -qi &lt;paket&gt;</code></td><td>Tüm kurulu RPM’leri listele / paket bilgisi</td></tr>
+  <tr><td><code>rpm -qf /etc/hosts</code></td><td>Belirli bir dosyanın <strong>hangi paketten geldiğini</strong> bul</td></tr>
+  <tr><td><code>rpm -ql &lt;paket&gt;</code></td><td>Kurulu paketin diske koyduğu tüm dosyaları listele</td></tr>
+</tbody></table></div>
+
+<div class="quiz" id="pkg-dnf-q">
+  <p class="quiz__q"><code>rpm -i paket.rpm</code> yerine <code>sudo dnf install paket.rpm</code> kullanmanın en önemli avantajı nedir?</p>
+  <button class="quiz__opt" data-correct><code>dnf</code> eksik bağımlılıkları (dependencies) depolardan otomatik indirip kurar; <code>rpm</code> bağımlılık çözmez.<span class="why"><code>rpm</code> düşük seviyeli paket aracıdır; bağımlılık eksikse hata verip durur.</span></button>
+  <button class="quiz__opt"><code>dnf</code> root yetkisi gerektirmez.<span class="why">Sistem geneli paket kurulumu için her ikisi de root/sudo yetkisi gerektirir.</span></button>
+  <button class="quiz__opt"><code>rpm</code> yalnızca <code>.tar.gz</code> dosyalarını kurabilir.<span class="why"><code>rpm</code> doğrudan <code>.rpm</code> paketleri içindir.</span></button>
+</div>
+</section>
+
+<section class="lsec" id="filesystems-search" data-min="7">
+<h2>Dosya sistemleri, <code>mount</code> ve dosya arama</h2>
+<p>Linux’ta disk ve bölümler <code>/dev/</code> altında blok aygıtı olarak görünür (SATA/SCSI: <code>/dev/sda1</code>, sanal disk: <code>/dev/vda1</code>, NVMe: <code>/dev/nvme0n1p1</code>). Bir dosya sistemini (XFS, ext4) kullanabilmek için boş bir dizine (<strong>mount point</strong>) bağlaman gerekir:</p>
+<div class="table-wrap"><table><thead><tr><th>Komut / Dosya</th><th>Görevi</th></tr></thead><tbody>
+  <tr><td><code>lsblk</code> / <code>lsblk -fp</code></td><td>Blok aygıtlarını, bölümleri, UUID ve dosya sistemi tiplerini ağaç olarak listeler</td></tr>
+  <tr><td><code>df -h</code></td><td>Bağlı dosya sistemlerinin toplam/kullanılan/boş disk alanını gösterir</td></tr>
+  <tr><td><code>du -sh /var/log</code></td><td>Belirli bir dizinin diskte kapladığı toplam boyutu hesaplar</td></tr>
+  <tr><td><code>sudo mount /dev/vdb1 /mnt/data</code></td><td>Bölümü geçici olarak bağlar (yeniden başlatmada kalkar)</td></tr>
+  <tr><td><code>sudo umount /mnt/data</code></td><td>Bağlantıyı söker (dizin içinde bir süreç/kabuk varsa <code>target is busy</code> hatası verir; <code>lsof</code> ile kontrol et)</td></tr>
+  <tr><td><code>/etc/fstab</code></td><td>Açılışta kalıcı olarak bağlanacak dosya sistemleri tablosu (UUID ile yazılması önerilir)</td></tr>
+</tbody></table></div>
+
+<p><strong>Dosya arama: <code>locate</code> vs <code>find</code></strong></p>
+<ul>
+  <li><code>locate &lt;ad&gt;</code>: Önceden derlenmiş veritabanında (<code>updatedb</code>) anında arar; çok hızlıdır ama yeni oluşturulan dosyaları <code>updatedb</code> çalışana kadar göremez.</li>
+  <li><code>find &lt;dizin&gt; &lt;koşul&gt;</code>: Dosya sistemini gerçek zamanlı tarar; isim (<code>-name</code>), boyut (<code>-size +10M</code>), sahip (<code>-user jledet</code>), izin (<code>-perm /4000</code>) ve değiştirilme zamanına (<code>-mtime -2</code>) göre arama yapabilir.</li>
+</ul>
+
+<div class="quiz" id="pkg-fs-q">
+  <p class="quiz__q"><code>sudo umount /mnt/data</code> çalıştırdığında <code>target is busy</code> hatası alıyorsun. En yaygın nedeni nedir?</p>
+  <button class="quiz__opt" data-correct>Bir kabuk oturumunun çalışma dizini hâlâ <code>/mnt/data</code> içindedir veya bir süreç orada açık dosya tutuyordur.<span class="why">Bağlama noktası kullanımda iken sökülemez; <code>cd</code> ile dışarı çıkıp <code>lsof /mnt/data</code> ile açık süreçleri kontrol etmelisin.</span></button>
+  <button class="quiz__opt"><code>/mnt/data</code> içindeki dosyalar sıkıştırılmamıştır.<span class="why">Dosya sıkıştırmasının <code>umount</code> ile ilgisi yoktur.</span></button>
+  <button class="quiz__opt">Disk tamamen doludur.<span class="why">Dolu bir dosya sistemi, içinde aktif süreç yoksa sorunsuz <code>umount</code> edilebilir.</span></button>
+</div>
+<div data-exam-ref="2019-final-s1"></div>
+</section>
+</article>

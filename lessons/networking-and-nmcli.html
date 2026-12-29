@@ -1,0 +1,144 @@
+<header class="lesson-head">
+  <div class="lesson-head__meta">
+    <span class="chip chip--final">Final</span>
+    <span class="src"><a href="https://github.com/AkdenizOS/CSE-341-Fundamentals-of-System-Administration/blob/main/resources/slides/final-review-2024.pptx" target="_blank" rel="noopener noreferrer">Final Review 2024 (PPTX) ↗</a> · <a href="https://github.com/AkdenizOS/CSE-341-Fundamentals-of-System-Administration/blob/main/assignments/hw03-services-ssh-networking/solution-asli-turkoglu.pdf" target="_blank" rel="noopener noreferrer">HW3 (PDF) ↗</a></span>
+  </div>
+  <h1>Ağ temelleri, IPv4 alt ağlar ve nmcli</h1>
+  <p class="lead">IPv4/CIDR alt ağ hesaplaması, default gateway kuralı, NetworkManager device–connection ayrımı, nmcli komutları ve ikincil IP ekleme.</p>
+</header>
+
+<article class="lesson">
+<section class="lsec" id="ipv4-subnet-gateway" data-min="7">
+<h2>IPv4, CIDR öneki ve Default Gateway kuralı</h2>
+<p>Bir IPv4 adresi 32 bittir ve nokta ile ayrılmış 4 oktet olarak yazılır (her oktet 8 bit, $0\text{–}255$). <strong>CIDR öneki</strong> (örn. <code>/24</code>, <code>/16</code>) adresin ilk kaç bitinin <strong>ağ (network)</strong> kısmını, kalan bitlerin ise <strong>konak (host)</strong> kısmını temsil ettiğini gösterir:</p>
+<div class="table-wrap"><table><thead><tr><th>CIDR</th><th>Alt Ağ Maskesi (Netmask)</th><th>Ağ Kısmı (Sabit)</th><th>Kullanılabilir Host Sayısı</th></tr></thead><tbody>
+  <tr><td><code>/8</code></td><td><code>255.0.0.0</code></td><td>İlk 1 oktet</td><td>$2^{24}-2 = 16\,777\,214$</td></tr>
+  <tr><td><code>/16</code></td><td><code>255.255.0.0</code></td><td>İlk 2 oktet</td><td>$2^{16}-2 = 65\,534$</td></tr>
+  <tr><td><code>/24</code></td><td><code>255.255.255.0</code></td><td>İlk 3 oktet</td><td>$2^{8}-2 = 254$</td></tr>
+</tbody></table></div>
+
+<div class="box box--trap"><span class="box__label">Kritik sınav kuralı · Default Gateway aynı alt ağda olmalıdır!</span><p>Bir host kendi yerel ağı dışındaki paketleri <strong>default gateway</strong> (varsayılan ağ geçidi) üzerinden gönderir. Bu nedenle gateway adresi, host’un IP adresiyle <strong>aynı alt ağ (subnet)</strong> içinde olmak zorundadır! Örneğin 2019 Final S2’de <code>exam-eth0</code> için IP <code>192.168.199.10/24</code> (ağ: <code>192.168.199.0/24</code>) ama gateway <code>192.168.12.1</code> verilmiştir — farklı alt ağda olduğu için <strong>bağlantı mümkün değildir</strong>.</p></div>
+
+<div id="net-stepper"></div>
+</section>
+
+<section class="lsec" id="device-vs-connection" data-min="5">
+<h2>NetworkManager: Device vs Connection</h2>
+<p>RHEL’de ağ ayarlarını <code>NetworkManager</code> servisi yönetir ve iki temel kavramı birbirinden ayırır:</p>
+<ul>
+  <li><strong>Device (Aygıt):</strong> Fiziksel veya sanal ağ kartı arayüzü (örn. <code>eth0</code>, <code>ens192</code>, <code>enp0s3</code>).</li>
+  <li><strong>Connection (Bağlantı profili):</strong> Bir aygıta uygulanabilecek IPv4, gateway, DNS gibi yapılandırma ayarlarının kümesi (örn. <code>final-eth0</code>, <code>office-static</code>). Bir aygıt için birden fazla profil tanımlanabilir ama aynı anda yalnızca biri <em>active</em> olur.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Durum / Tanı Komutu</th><th>Görevi</th></tr></thead><tbody>
+  <tr><td><code>ip addr</code> (veya <code>ip a</code>)</td><td>Arayüzlerin MAC ve IPv4/IPv6 adreslerini gösterir</td></tr>
+  <tr><td><code>ip route</code> (veya <code>ip r</code>)</td><td>Yönlendirme tablosunu ve default gateway’i gösterir</td></tr>
+  <tr><td><code>ping -c 3 192.168.12.1</code></td><td>Hedefe ICMP erişimini test eder</td></tr>
+  <tr><td><code>ss -tulpn</code></td><td>Dinleyen TCP/UDP portlarını ve süreçlerini gösterir</td></tr>
+  <tr><td><code>nmcli dev status</code></td><td>Ağ aygıtlarının durumunu listeler</td></tr>
+  <tr><td><code>nmcli con show --active</code></td><td>Yalnızca aktif bağlantı profillerini doğrular</td></tr>
+</tbody></table></div>
+
+<div class="quiz" id="net-gw-q">
+  <p class="quiz__q">Bir arayüze <code>172.16.40.15/16</code> IP adresi verildi. Aşağıdaki gateway adreslerinden hangisi bu arayüzle <strong>aynı alt ağdadır</strong>?</p>
+  <button class="quiz__opt" data-correct><code>172.16.0.1</code><span class="why"><code>/16</code> öneki ilk iki okteti (<code>172.16.</code>) sabitler; <code>172.16.0.1</code> bu alt ağın içindedir.</span></button>
+  <button class="quiz__opt"><code>172.17.40.1</code><span class="why">İkinci oktet 17 ≠ 16; farklı bir <code>/16</code> alt ağıdır.</span></button>
+  <button class="quiz__opt"><code>192.168.40.1</code><span class="why">İlk iki oktet tamamen farklıdır.</span></button>
+</div>
+</section>
+
+<section class="lsec" id="nmcli-commands" data-min="8">
+<h2><code>nmcli</code> ile statik bağlantı, DNS ve ikincil IP</h2>
+<p>2019 Final S2 ve HW3 Q9–Q10’da sorulan tam iş akışı:</p>
+<pre><code># 1. Statik IPv4 bağlantısı oluştur
+nmcli con add con-name "final-eth0" ifname eth0 type ethernet \
+  ipv4.method manual ipv4.addresses 192.168.11.10/16 ipv4.gateway 192.168.12.1
+
+# 2. DNS sunucusu ekle
+nmcli con mod "final-eth0" ipv4.dns 192.168.0.254
+
+# 3. Bağlantıyı etkinleştir ve doğrula
+nmcli con up "final-eth0"
+nmcli con show --active
+
+# 4. İkincil IPv4 adresini mevcut adresi SİLMEDEN ekle (+ işareti kritik!)
+nmcli con mod "final-eth0" +ipv4.addresses 10.20.30.40/24
+nmcli con up "final-eth0"</code></pre>
+
+<div class="box box--example"><span class="box__label">Yapılandırma dosyaları · RHEL 7/8 vs RHEL 9</span>
+<p>Profil dosyası elle düzenlendiğinde değişikliklerin NetworkManager’a okutulması için mutlaka <code>nmcli con reload</code> ve ardından <code>nmcli con up "&lt;ad&gt;"</code> gerekir:</p>
+<ul>
+  <li><strong>RHEL 7/8 (eski <code>ifcfg</code> biçimi — 2019 sınavında kullanılan):</strong> <code>/etc/sysconfig/network-scripts/ifcfg-final-eth0</code> içine <code>IPADDR1=10.20.30.40</code> ve <code>PREFIX1=24</code> eklenir.</li>
+  <li><strong>RHEL 9 (modern keyfile biçimi):</strong> <code>/etc/NetworkManager/system-connections/final-eth0.nmconnection</code> dosyasında <code>[ipv4]</code> altına <code>address2=10.20.30.40/24</code> satırı eklenir.</li>
+</ul>
+</div>
+
+<p><strong>Hostname ve ad çözümleme:</strong> Makine adını kalıcı değiştirmek için <code>hostnamectl set-hostname server1.example.com</code> (dosya: <code>/etc/hostname</code>) kullanılır. Ad çözümleme sırası <code>/etc/nsswitch.conf</code> ile belirlenir: genellikle önce yerel <code>/etc/hosts</code>, sonra <code>/etc/resolv.conf</code> içindeki DNS sunucuları sorgulanır.</p>
+
+<div class="quiz" id="net-plus-q">
+  <p class="quiz__q"><code>nmcli con mod "final-eth0" ipv4.addresses 10.20.30.40/24</code> (<code>+</code> olmadan) çalıştırırsan ne olur?</p>
+  <button class="quiz__opt" data-correct>Eski <code>192.168.11.10/16</code> adresi silinir ve yerine yalnızca <code>10.20.30.40/24</code> yazılır.<span class="why"><code>+</code> öneki olmadan <code>nmcli con mod</code> özelliğin tüm eski değerlerini ezer!</span></button>
+  <button class="quiz__opt">İkincil IP olarak eklenir, eski adres korunur.<span class="why">Eski adresi korumak için <code>+ipv4.addresses</code> yazılmalıdır.</span></button>
+  <button class="quiz__opt">Komut sözdizimi hatası verir.<span class="why">Sözdizimi geçerlidir ama adresi değiştirir, eklemez.</span></button>
+</div>
+<div data-exam-ref="2019-final-s2"></div>
+</section>
+</article>
+
+<script>
+(function () {
+  if (!window.Lab) return;
+  const host = document.getElementById("net-stepper");
+  if (!host) return;
+  const frames = [
+    {
+      name: "Bağlantı 1 · final-eth0",
+      ip: "192.168.11.10/16",
+      mask: "255.255.0.0 (ilk 2 oktet sabit)",
+      net: "192.168.0.0 – 192.168.255.255",
+      gw: "192.168.12.1",
+      ok: true,
+      cmd: 'nmcli con add con-name "final-eth0" ifname eth0 type ethernet ip4 192.168.11.10/16 gw4 192.168.12.1',
+      caption: "<strong>Geçerli (✓):</strong> <code>/16</code> maskesi <code>192.168.*.*</code> aralığını kapsar. Gateway <code>192.168.12.1</code> aynı alt ağdadır!"
+    },
+    {
+      name: "Bağlantı 1 · DNS + Aktifleştirme + İkincil IP",
+      ip: "192.168.11.10/16  +  10.20.30.40/24",
+      mask: "DNS: 192.168.0.254",
+      net: "Durum: active (nmcli con show --active)",
+      gw: "192.168.12.1",
+      ok: true,
+      cmd: 'nmcli con mod "final-eth0" ipv4.dns 192.168.0.254 +ipv4.addresses 10.20.30.40/24 && nmcli con up "final-eth0"',
+      caption: "<strong>Tamamlandı (✓):</strong> <code>+ipv4.addresses</code> ilk IP’yi koruyarak <code>10.20.30.40/24</code> ikincil adresini ekler; <code>con up</code> ayarları uygular."
+    },
+    {
+      name: "Bağlantı 2 · exam-eth0",
+      ip: "192.168.199.10/24",
+      mask: "255.255.255.0 (ilk 3 oktet sabit)",
+      net: "192.168.199.0 – 192.168.199.255",
+      gw: "192.168.12.1  ← 199 ≠ 12!",
+      ok: false,
+      cmd: "# HATA: Gateway 192.168.12.1, 192.168.199.0/24 alt ağında DEĞİL!",
+      caption: "<strong>Geçersiz (✗ · 2019 Final S2.6):</strong> <code>/24</code> öneki ilk 3 okteti (<code>192.168.199</code>) sabitler. <code>192.168.12.1</code> erişilemez!"
+    }
+  ];
+  Lab.stepper(host, {
+    title: "CIDR Alt Ağ & Gateway Doğrulayıcı (2019 Final S2)",
+    frames,
+    interval: 2400,
+    render(f, i, stage) {
+      const bd = f.ok ? "var(--ok)" : "var(--bad)";
+      const bg = f.ok ? "var(--ok-bg)" : "var(--bad-bg)";
+      stage.innerHTML =
+        `<div style="padding:10px 12px;border:2px solid ${bd};border-radius:10px;background:${bg};margin-bottom:8px">` +
+        `<div style="font-weight:700;margin-bottom:6px">${f.name}</div>` +
+        `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px;font-family:'JetBrains Mono',monospace;font-size:.82rem">` +
+        `<div><strong>IPv4:</strong> ${f.ip}</div>` +
+        `<div><strong>Maske:</strong> ${f.mask}</div>` +
+        `<div><strong>Alt ağ:</strong> ${f.net}</div>` +
+        `<div><strong>Gateway:</strong> ${f.gw}</div>` +
+        `</div></div>` +
+        `<div class="codeview"><div class="on">${f.cmd}</div></div>`;
+    }
+  });
+})();
+</script>
